@@ -1,0 +1,11 @@
+[project]
+name = "uk-sponsorship-portal"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "argon2-cffi>=25.1.0",
+    "django>=6.1.4",
+    "gunicorn>=27.0.1 ; sys_platform != 'win32'",
+    "psycopg[binary]>=3.3.9",
+    "whitenoise>=6.12.0",
+]
