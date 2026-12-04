@@ -1,0 +1,92 @@
+/* Design tokens from DESIGN.md (visual style only).
+   Fonts: Inter (stand-in for Helvetica Now Display) and Geist Mono, both SIL OFL 1.1, see ../fonts/*-OFL.txt. */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-latin-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../fonts/geist-mono-latin-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Colours */
+  --color-wine: #861d2c;
+  --color-marker: #ffc83c;
+  --color-ink: #121212;
+  --color-copy: #202020;
+  --color-rule: #e1e1e1;
+  --color-mist: #ececec;
+  --color-canvas: #ffffff;
+
+  /* Fonts */
+  --font-sans: "Helvetica Now Display", "Inter", Arial, sans-serif;
+  --font-mono: "Geist Mono", Arial, sans-serif;
+  --font-features: "ss01", "ss02", "ss05", "ss07";
+
+  /* Type recipes: weight size/line-height family, plus tracking.
+     The three display tiers scale down on small screens (PLAN.md A13); everything else is fixed. */
+  --type-display: 500 clamp(2.75rem, 6vw + 1rem, 5.75rem)/1.02 var(--font-sans);
+  --track-display: -0.04em;
+  --type-statement: 500 clamp(2.25rem, 4.5vw + 1rem, 4.25rem)/1.08 var(--font-sans);
+  --track-statement: -0.04em;
+  --type-heading: 500 clamp(2rem, 3.5vw + 1rem, 3.375rem)/1.06 var(--font-sans);
+  --track-heading: -0.03em;
+  --type-editorial-title: 500 26px/1.25 var(--font-sans);
+  --track-editorial-title: -0.01em;
+  --type-card-heading: 500 24px/1.2 var(--font-sans);
+  --track-card-heading: 0.0067em;
+  --type-lead: 500 20px/1.5 var(--font-sans);
+  --track-lead: 0.008em;
+  --type-body: 500 18px/1.5 var(--font-sans);
+  --track-body: 0.009em;
+  --type-card-copy: 500 16px/1.5 var(--font-sans);
+  --track-card-copy: 0.01em;
+  --type-list-copy: 500 15px/1.5 var(--font-sans);
+  --track-list-copy: 0.011em;
+  --type-action: 500 13px/1.5 var(--font-mono);
+  --track-action: 0.05em;
+  --type-eyebrow: 500 12px/1.5 var(--font-mono);
+  --track-eyebrow: 0.06em;
+  --type-utility: 500 12px/1.2 var(--font-mono);
+  --track-utility: 0.06em;
+
+  /* Spacing: 8px main step plus the tuned local gaps */
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-56: 56px;
+  --space-112: 112px;
+  --space-120: 120px;
+
+  /* Radius */
+  --radius-pill: 9999px;
+  --radius-media: 24px;
+  --radius-editorial: 22px;
+  --radius-card: 20px;
+  --radius-thumb: 14px;
+
+  /* Page grid: 48px side padding from DESIGN.md at desktop; 20px on phones is our assumption */
+  --page-max: 1280px;
+  --page-pad: var(--space-20);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --page-pad: var(--space-48);
+  }
+}

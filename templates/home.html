@@ -1,4 +1,17 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>UK Sponsorship Portal</h1>
+<section class="hero">
+  <p class="eyebrow">From the gov.uk sponsor register</p>
+  <h1 class="t-display">Know which employers hold a sponsor licence <span class="marker">before you apply</span>.</h1>
+  <p class="t-lead hero-lead">We are matching the government's public register to Companies House records, so international students can see whether an employer is licensed before spending time on an application.</p>
+  <div class="hero-actions">
+    {% if user.is_authenticated %}
+    <a class="pill pill--primary" href="{% url 'account' %}">Your account</a>
+    {% else %}
+    <a class="pill pill--primary" href="{% url 'register' %}">Create account</a>
+    <a class="pill pill--secondary" href="{% url 'login' %}">Log in</a>
+    {% endif %}
+  </div>
+  <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
+</section>
 {% endblock %}
