@@ -6,6 +6,26 @@
   <title>{% block title %}UK Sponsorship Portal{% endblock %}</title>
 </head>
 <body>
+  <header class="masthead">
+    <a class="wordmark" href="{% url 'home' %}">UK Sponsorship Portal</a>
+    <nav class="masthead-nav" aria-label="Account">
+      {% if user.is_authenticated %}
+      <a class="pill pill--secondary" href="{% url 'account' %}">Account</a>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="pill pill--primary" type="submit">Log out</button>
+      </form>
+      {% else %}
+      <a class="pill pill--secondary" href="{% url 'login' %}">Log in</a>
+      <a class="pill pill--primary" href="{% url 'register' %}">Create account</a>
+      {% endif %}
+    </nav>
+  </header>
   <main>{% block content %}{% endblock %}</main>
+  <footer class="footer">
+    <p class="wordmark">UK Sponsorship Portal</p>
+    <p class="t-utility">{{ legal.not_advice }}</p>
+    <p class="t-utility">© {% now "Y" %} Alchemetryx Consulting</p>
+  </footer>
 </body>
 </html>

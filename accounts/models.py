@@ -29,7 +29,7 @@ class User(AbstractBaseUser):
 
 class Profile(models.Model):
     class Mode(models.TextChoices):
-        FULL_TIME = "full_time", "Full-time job (sponsored)"
+        FULL_TIME = "full_time", "A full-time job that needs visa sponsorship"
         PART_TIME = "part_time", "Part-time work while studying"
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
@@ -55,7 +55,7 @@ class AuditLog(models.Model):
 
 
 class RateLimit(models.Model):
-    """Fixed-window counters, updated with an atomic upsert in accounts/ratelimit.py."""
+    """Fixed-window counters, updated with an atomic upsert in accounts/security.py."""
 
     key = models.CharField(max_length=128)
     window_start = models.BigIntegerField()
