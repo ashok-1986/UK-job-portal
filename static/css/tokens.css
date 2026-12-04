@@ -33,30 +33,31 @@
   --font-features: "ss01", "ss02", "ss05", "ss07";
 
   /* Type recipes: weight size/line-height family, plus tracking.
-     The three display tiers scale down on small screens (PLAN.md A13); everything else is fixed. */
+     Sizes are rem (DESIGN.md px / 16) so the reader's browser text-size setting scales them.
+     The three display tiers also scale down on small screens (PLAN.md A13). */
   --type-display: 500 clamp(2.75rem, 6vw + 1rem, 5.75rem)/1.02 var(--font-sans);
   --track-display: -0.04em;
   --type-statement: 500 clamp(2.25rem, 4.5vw + 1rem, 4.25rem)/1.08 var(--font-sans);
   --track-statement: -0.04em;
   --type-heading: 500 clamp(2rem, 3.5vw + 1rem, 3.375rem)/1.06 var(--font-sans);
   --track-heading: -0.03em;
-  --type-editorial-title: 500 26px/1.25 var(--font-sans);
+  --type-editorial-title: 500 1.625rem/1.25 var(--font-sans);
   --track-editorial-title: -0.01em;
-  --type-card-heading: 500 24px/1.2 var(--font-sans);
+  --type-card-heading: 500 1.5rem/1.2 var(--font-sans);
   --track-card-heading: 0.0067em;
-  --type-lead: 500 20px/1.5 var(--font-sans);
+  --type-lead: 500 1.25rem/1.5 var(--font-sans);
   --track-lead: 0.008em;
-  --type-body: 500 18px/1.5 var(--font-sans);
+  --type-body: 500 1.125rem/1.5 var(--font-sans);
   --track-body: 0.009em;
-  --type-card-copy: 500 16px/1.5 var(--font-sans);
+  --type-card-copy: 500 1rem/1.5 var(--font-sans);
   --track-card-copy: 0.01em;
-  --type-list-copy: 500 15px/1.5 var(--font-sans);
+  --type-list-copy: 500 0.9375rem/1.5 var(--font-sans);
   --track-list-copy: 0.011em;
-  --type-action: 500 13px/1.5 var(--font-mono);
+  --type-action: 500 0.8125rem/1.5 var(--font-mono);
   --track-action: 0.05em;
-  --type-eyebrow: 500 12px/1.5 var(--font-mono);
+  --type-eyebrow: 500 0.75rem/1.5 var(--font-mono);
   --track-eyebrow: 0.06em;
-  --type-utility: 500 12px/1.2 var(--font-mono);
+  --type-utility: 500 0.75rem/1.2 var(--font-mono);
   --track-utility: 0.06em;
 
   /* Spacing: 8px main step plus the tuned local gaps */
