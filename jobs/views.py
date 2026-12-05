@@ -282,3 +282,13 @@ def company_index(request):
         "query": query,
     }
     return render(request, "jobs/company_index.html", context)
+
+
+@login_required
+@require_GET
+def checkout_start(request, tier: str):
+    """Redirect to billing checkout for the given tier."""
+    from billing.models import Tier
+    if tier not in dict(Tier.choices):
+        return JsonResponse({"error": "Invalid tier"}, status=400)
+    return redirect("billing:checkout_start", tier=tier)

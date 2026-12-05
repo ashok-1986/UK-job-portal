@@ -168,6 +168,11 @@ else:
 DATA_DIR = BASE_DIR / "var"
 REPORTS_DIR = BASE_DIR / "reports"
 
+# SumUp (merchant of record)
+SUMUP_API_KEY = env("SUMUP_API_KEY", "")
+SUMUP_MERCHANT_CODE = env("SUMUP_MERCHANT_CODE", "")
+SUMUP_WEBHOOK_SECRET = env("SUMUP_WEBHOOK_SECRET", "")
+
 LANGUAGE_CODE = "en-gb"
 TIME_ZONE = "Europe/London"
 USE_I18N = False

@@ -7,5 +7,6 @@ dependencies = [
     "django>=6.1.4",
     "gunicorn>=27.0.1 ; sys_platform != 'win32'",
     "psycopg[binary]>=3.3.9",
+    "sumup>=0.4.3",
     "whitenoise>=6.12.0",
 ]
