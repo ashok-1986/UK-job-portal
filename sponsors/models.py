@@ -94,3 +94,33 @@ class CompaniesHouseMatch(models.Model):
 
     class Meta:
         db_table = "companies_house_match"
+
+
+class IndexRun(models.Model):
+    """The dated facts of one match run.
+
+    The site states these numbers instead of recounting them. Counting the
+    Companies House snapshot takes seconds, and the figures only change when the
+    monthly job runs, so they are recorded once and read from here.
+    """
+
+    ingest = models.OneToOneField(SponsorIngest, on_delete=models.CASCADE, related_name="index_run")
+    snapshot_date = models.DateField()
+    live_companies = models.PositiveIntegerField(default=0)
+    register_rows = models.PositiveIntegerField(default=0)
+    unique_entries = models.PositiveIntegerField(default=0)
+    clean_rows = models.PositiveIntegerField(default=0)
+    questionable_rows = models.PositiveIntegerField(default=0)
+    unmatched_rows = models.PositiveIntegerField(default=0)
+    # The register lists an organisation once per route. These count the
+    # distinct organisations, which is what a reader is actually asking about.
+    clean_entries = models.PositiveIntegerField(default=0)
+    questionable_entries = models.PositiveIntegerField(default=0)
+    unmatched_entries = models.PositiveIntegerField(default=0)
+    exact_rows = models.PositiveIntegerField(default=0)
+    fuzzy_rows = models.PositiveIntegerField(default=0)
+    ran_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "index_run"
+        ordering = ["-ran_at"]

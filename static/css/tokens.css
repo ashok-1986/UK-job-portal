@@ -85,6 +85,7 @@
   --space-40: 40px;
   --space-48: 48px;
   --space-56: 56px;
+  --space-104: 104px;
   --space-112: 112px;
   --space-120: 120px;
 
@@ -94,6 +95,10 @@
   --radius-editorial: 22px;
   --radius-card: 20px;
   --radius-thumb: 14px;
+
+  /* The yellow, washed back so it can sit under an ink line on the plate. */
+  --color-marker-wash: rgba(255, 200, 60, 0.08);
+  --color-marker-face: rgba(255, 200, 60, 0.25);
 
   /* Component metrics */
   --size-proof-cell-min: 267px; /* the proof ledger cell keeps this height whatever the copy */

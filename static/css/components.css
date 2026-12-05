@@ -53,6 +53,13 @@ main { display: block; }
   border-block: 1px solid var(--color-rule);
   padding-block: var(--space-56);
 }
+/* A centred sentence across roughly two lines. The measure is held narrow
+   enough that the marked clause stays whole on the second line. */
+.statement-band .t-statement {
+  max-width: 1000px;
+  margin-inline: auto;
+  text-align: center;
+}
 
 .media-inset {
   border-radius: var(--radius-media);
@@ -274,7 +281,6 @@ a.wordmark:hover { color: var(--color-wine); }
   flex-direction: column;
   gap: var(--space-40);
   padding: var(--space-32);
-  border: 1px solid var(--color-rule);
   border-radius: var(--radius-card);
   background-color: var(--color-canvas);
 }
@@ -509,6 +515,104 @@ a.wordmark:hover { color: var(--color-wine); }
 }
 .hero-note { max-width: 700px; margin-top: var(--space-32); color: var(--color-copy); }
 
+/* The first screen: 104px of breathing room under the masthead, then the
+   centred promise. The media reveal follows the actions, not the other way round. */
+.hero-screen { padding-block: var(--space-104) var(--space-56); }
+.hero-screen .container { padding-block: 0; }
+
+/* An anchored chapter clears the sticky masthead when it is jumped to. */
+section[id] { scroll-margin-top: var(--masthead-offset); }
+
+/* The stakes chapter: the numbered cards sit on the same contrast band as the
+   two-part heading, 56px below it. */
+.contrast-band__cards { margin-top: var(--space-56); }
+
+/* The real figure: a ruled read-out of how well the names matched. */
+.band-figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  margin: 0;
+  padding: var(--space-32);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background-color: var(--color-canvas);
+}
+.band-figure__caption { display: flex; flex-direction: column; gap: var(--space-10); }
+.band-figure__total { color: var(--color-copy); font: var(--type-list-copy); letter-spacing: var(--track-list-copy); }
+.band-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.band-row {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto;
+  column-gap: var(--space-16);
+  row-gap: var(--space-10);
+  align-items: start;
+  padding-block: var(--space-20);
+  border-top: 1px solid var(--color-rule);
+}
+.band-row__mark {
+  width: 9px;
+  height: 9px;
+  margin-top: 0.4em; /* optical centre against the eyebrow */
+  background: var(--color-marker);
+}
+.band-row__body { min-width: 0; }
+.band-row__label { margin: 0; color: var(--color-wine); }
+.band-row__share { margin: 0; color: var(--color-copy); }
+.band-row__count { margin: 0; text-align: right; }
+.band-row__meter {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  background-color: var(--color-rule);
+}
+.band-row__meter::-webkit-meter-bar { border: 0; border-radius: 0; background-color: var(--color-rule); }
+.band-row__meter::-webkit-meter-optimum-value { border: 0; border-radius: 0; background-color: var(--color-ink); }
+.band-row__meter::-moz-meter-bar { border: 0; border-radius: 0; background-color: var(--color-rule); }
+.band-row__meter::-moz-meter-optimum-value { border: 0; border-radius: 0; background-color: var(--color-ink); }
+
+/* Mechanism: the narrow rail on the left, the exploded plate on the right. */
+.mechanism {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-40);
+  align-items: start;
+}
+.mechanism__rail { display: flex; flex-direction: column; gap: var(--space-24); max-width: 380px; }
+.mechanism__title { margin: 0; }
+.mechanism__body { margin: 0; color: var(--color-copy); }
+.mechanism__rule { height: 1px; margin: 0; border: 0; background-color: var(--color-rule); }
+.mechanism__label { margin: 0; color: var(--color-wine); }
+.mechanism__note { margin: 0; color: var(--color-copy); }
+.mechanism__plate { min-width: 0; }
+
+/* The plate: shallow diamonds with an edge 9px below, an inset dashed
+   diamond, a 1.5px ink stroke and leaders out to the numbered labels. */
+.plate { display: block; width: 100%; max-width: 756px; height: auto; }
+.plate-slab {
+  fill: var(--color-marker-wash);
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.plate-slab--face { fill: var(--color-marker-face); }
+.plate-slab-edge { fill: none; stroke: var(--color-ink); stroke-width: 1; stroke-dasharray: 5 4; }
+.plate-leader { fill: none; stroke: var(--color-rule); stroke-width: 1.5; }
+.plate-number { fill: var(--color-wine); font: var(--type-action); letter-spacing: var(--track-action); }
+.plate-label { fill: var(--color-ink); font: var(--type-list-copy); letter-spacing: var(--track-list-copy); }
+.plate-platform { fill: var(--color-canvas); stroke: var(--color-ink); stroke-width: 1.5; stroke-linejoin: round; }
+.plate-box { fill: var(--color-canvas); stroke: var(--color-ink); stroke-width: 1.5; stroke-linejoin: round; }
+.plate-box-top { fill: var(--color-canvas); stroke: var(--color-ink); stroke-width: 1.5; stroke-linejoin: round; }
+.plate-box-top--face { fill: var(--color-marker-face); }
+.plate-signal { fill: none; stroke: var(--color-marker); stroke-width: 2; stroke-linecap: round; }
+
+/* The dated proof closes the page: the ledger, then the utility footer. */
+.proof-ledger-wrap { margin-top: var(--space-48); }
+.chapter--closing { padding-bottom: var(--space-120); }
+
 /* Main content: a container on any page that is not a full-bleed composition.
    Only a direct child of main gets this padding; a container inside a section
    inherits the rhythm from that section, so the two never stack. */
@@ -632,6 +736,7 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
 /* Breakpoint: 992px — the wide composition, where two tracks have room to sit side by side. */
 @media (min-width: 992px) {
   .split-chapter { grid-template-columns: repeat(2, 1fr); gap: var(--space-56); }
+  .mechanism { grid-template-columns: 380px minmax(0, 1fr); gap: var(--space-64); }
 }
 
 /* Breakpoint: 768px — the desktop composition. */
@@ -644,17 +749,21 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   .section--lead .container { padding-block: var(--space-56) var(--space-120); }
   /* Two equal tracks with 40px between. */
   .contrast-band__tracks { grid-template-columns: repeat(2, 1fr); gap: var(--space-40); }
+  .band-figure { padding: var(--space-40); }
 }
 
 /* Breakpoint: 479px — small phones. */
 @media (max-width: 479px) {
   .masthead { gap: var(--space-8) var(--space-12); }
   .footer-row { gap: var(--space-8) var(--space-16); }
+  .hero-screen { padding-block: var(--space-56) var(--space-40); }
   .hero-actions { flex-direction: column; align-items: stretch; }
   .hero-actions .pill { width: 100%; }
   .numbered-card { gap: var(--space-24); padding: var(--space-24); }
   .proof-cell { padding: var(--space-24) var(--space-16) var(--space-16) var(--space-16); }
   .index-card { min-height: 0; padding: var(--space-24); }
+  .band-figure { padding: var(--space-24); }
+  .band-row { column-gap: var(--space-12); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -672,12 +781,20 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   .proof-ledger { border-color: var(--color-ink); }
   .proof-cell { border-left-color: var(--color-ink); }
   .proof-cell:last-child { border-right-color: var(--color-ink); }
+  .band-figure { outline: 1px solid var(--color-ink); }
+  .band-row { border-top-color: var(--color-ink); }
+  .mechanism__rule { background-color: var(--color-ink); }
+  .plate-slab, .plate-slab-edge, .plate-platform, .plate-box, .plate-box-top { stroke: CanvasText; }
+  .plate-number, .plate-label { fill: CanvasText; }
 }
 
 @media (forced-colors: active) {
   .pill { border-color: ButtonText; }
   .masthead-link[aria-current="page"] { text-decoration: underline; }
   /* Backgrounds are replaced in forced-colors mode, so the yellow squares need an edge to survive. */
-  .eyebrow::before, .capability-row__mark, .proof-cell::before { border: 1px solid CanvasText; }
-  .editorial-card, .index-card { border: 1px solid CanvasText; }
+  .eyebrow::before, .capability-row__mark, .proof-cell::before, .band-row__mark { border: 1px solid CanvasText; }
+  .editorial-card, .index-card, .band-figure { border: 1px solid CanvasText; }
+  .band-row { border-top-color: CanvasText; }
+  .plate-slab, .plate-slab-edge, .plate-platform, .plate-box, .plate-box-top { stroke: CanvasText; }
+  .plate-number, .plate-label { fill: CanvasText; }
 }

@@ -14,7 +14,7 @@ from django.conf import settings
 from django.db import connection, transaction
 
 from sponsors.ingest import fetch
-from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor, SponsorIngest
+from sponsors.models import CHCompany, CompaniesHouseMatch, IndexRun, Sponsor, SponsorIngest
 from sponsors.normalise import normalise_name
 
 DOWNLOAD_SITE = "https://download.companieshouse.gov.uk/"
@@ -195,6 +195,7 @@ def match_and_report(snapshot_date, progress=None):
 
     questionable = [match for match in unique.values() if match.band == Band.QUESTIONABLE]
     sample = random.Random(42).sample(questionable, min(SAMPLE_SIZE, len(questionable)))
+    live_companies = CHCompany.objects.count()
     settings.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     sample_path = settings.REPORTS_DIR / f"ch_match_sample_{date.today():%Y-%m-%d}.csv"
     with sample_path.open("w", newline="", encoding="utf-8") as f:
@@ -217,10 +218,30 @@ def match_and_report(snapshot_date, progress=None):
             f"{unique_bands[band]:>12,}{unique_bands[band] / len(unique):>8.1%}"
         )
 
+    # Record the figures, so the site states them rather than recounting a
+    # 5.7 million row table on every request.
+    IndexRun.objects.update_or_create(
+        ingest=version,
+        defaults={
+            "snapshot_date": snapshot_date,
+            "live_companies": live_companies,
+            "register_rows": len(matches),
+            "unique_entries": len(unique),
+            "clean_rows": row_bands[Band.CLEAN],
+            "questionable_rows": row_bands[Band.QUESTIONABLE],
+            "unmatched_rows": row_bands[Band.UNMATCHED],
+            "clean_entries": unique_bands[Band.CLEAN],
+            "questionable_entries": unique_bands[Band.QUESTIONABLE],
+            "unmatched_entries": unique_bands[Band.UNMATCHED],
+            "exact_rows": methods[Method.EXACT],
+            "fuzzy_rows": methods[Method.FUZZY],
+        },
+    )
+
     return "\n".join([
         "Companies House match report",
         f"Register: version {version.id}, published {version.published_on}",
-        f"Companies House snapshot: {snapshot_date}, {CHCompany.objects.count():,} live companies",
+        f"Companies House snapshot: {snapshot_date}, {live_companies:,} live companies",
         f"Rows: {len(matches):,} | unique entries (name + town): {len(unique):,}",
         "",
         f"{'band':<13}{'rows':>9}{'%':>8}{'unique':>12}{'%':>8}",

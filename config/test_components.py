@@ -63,6 +63,12 @@ INDEX_CARD = {
     "action": "Open the collection",
 }
 
+BANDS = [
+    {"key": "clean", "label": "Clean", "count": 108310, "count_label": "108,310", "share": 85.3, "share_label": "85.3%"},
+    {"key": "questionable", "label": "Questionable", "count": 6311, "count_label": "6,311", "share": 5.0, "share_label": "5.0%"},
+    {"key": "unmatched", "label": "Unmatched", "count": 12338, "count_label": "12,338", "share": 9.7, "share_label": "9.7%"},
+]
+
 # name, context. Every partial in the library, with a context that exercises it.
 PARTIALS = [
     ("partials/eyebrow.html", {"label": "From the register"}),
@@ -73,6 +79,8 @@ PARTIALS = [
     ("partials/editorial_cards.html", {"items": EDITORIAL_ITEMS}),
     ("partials/index_card.html", {"card": INDEX_CARD}),
     ("partials/proof_ledger.html", {"items": PROOF_ITEMS}),
+    ("partials/match_figure.html", {"bands": BANDS, "total_label": "126,959", "total_copy": "organisations in the register"}),
+    ("partials/mechanism_plate.html", {}),
 ]
 
 
@@ -151,6 +159,28 @@ class PartialMarkupTests(SimpleTestCase):
         html = render_to_string("partials/proof_ledger.html", {"items": PROOF_ITEMS})
         link = html[html.index("proof-cell__link") :]
         self.assertIn('aria-hidden="true"', link)
+
+    def test_match_figure_states_the_share_and_measures_it(self):
+        html = render_to_string(
+            "partials/match_figure.html",
+            {"bands": BANDS, "total_label": "126,959", "total_copy": "organisations in the register"},
+        )
+        self.assertIn("108,310", html)
+        self.assertIn("85.3%", html)
+        self.assertIn('value="85.3"', html)
+        self.assertIn("126,959", html)
+        self.assertEqual(html.count("band-row__meter"), len(BANDS))
+        # The meter is a measurement, not a control, so it needs a spoken label.
+        self.assertIn("aria-label=", html)
+
+    def test_mechanism_plate_draws_four_numbered_stages(self):
+        html = render_to_string("partials/mechanism_plate.html")
+        for number in ("01", "02", "03", "04"):
+            self.assertIn(f">{number}</text>", html)
+        self.assertIn('class="plate-slab plate-slab--face"', html)  # the top face
+        self.assertIn("Companies House", html)
+        self.assertIn('role="img"', html)
+        self.assertIn("aria-label=", html)
 
     def test_every_class_a_partial_emits_has_a_rule(self):
         styles = css_text()
