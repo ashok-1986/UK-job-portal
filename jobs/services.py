@@ -47,46 +47,107 @@ class RoleDiscoveryService:
     SKILL_WEIGHT = 1.0
     MAX_ROLES = 5
 
+    # Part-time friendly SOC codes (retail, hospitality, care, etc.)
+    PART_TIME_FRIENDLY_SOCS = {
+        "9211",  # Elementary administration occupations
+        "9219",  # Elementary administration occupations n.e.c.
+        "7111",  # Sales and retail assistants
+        "7112",  # Retail cashiers and check-out operators
+        "7113",  # Telephone salespersons
+        "7114",  # Pharmacy and other dispensing assistants
+        "7121",  # Collectors, sales representatives and agents
+        "7122",  # Debt, rent and other cash collectors
+        "7123",  # Roundspersons and van salespersons
+        "7124",  # Market and street traders and assistants
+        "7125",  # Merchandisers and window dressers
+        "7129",  # Sales occupations n.e.c.
+        "9212",  # Elementary cleaning occupations
+        "9213",  # Elementary cleaning occupations n.e.c.
+        "9214",  # Elementary security occupations
+        "9215",  # Elementary storage occupations
+        "9216",  # Elementary construction occupations
+        "9219",  # Elementary occupations n.e.c.
+        "6111",  # Nursing auxiliaries and assistants
+        "6112",  # Ambulance staff (excluding paramedics)
+        "6113",  # Dental nurses
+        "6114",  # Healthcare assistants
+        "6121",  # Nursery nurses and assistants
+        "6122",  # Childminders and related occupations
+        "6123",  # Playworkers
+        "6124",  # Educational support assistants
+        "6125",  # Teaching assistants
+        "6129",  # Teaching and other educational professionals n.e.c.
+        "6211",  # Sports and leisure assistants
+        "6212",  # Travel agents
+        "6213",  # Tourist information clerks
+        "6214",  # Air travel assistants
+        "6215",  # Rail travel assistants
+        "6219",  # Leisure and travel service occupations n.e.c.
+        "6221",  # Hairdressers and barbers
+        "6222",  # Beauticians and related occupations
+        "6229",  # Personal service occupations n.e.c.
+        "6231",  # Housekeepers and related occupations
+        "6232",  # Caretakers
+        "6233",  # Cleaning and housekeeping managers and supervisors
+        "6240",  # Cleaning and housekeeping occupations n.e.c.
+    }
+
     def __init__(self):
         self._degree_cache = None
         self._skill_cache = None
 
-    def discover(self, degree: str = "", skills: str = "") -> List[RoleFamily]:
+    def discover(self, degree: str = "", skills: str = "", mode: str = "full_time") -> List[RoleFamily]:
         """
         Discover role families from degree and skills.
         
         Args:
             degree: Degree subject (e.g., "Computer Science")
             skills: Comma-separated skills (e.g., "Python, React, AWS")
+            mode: "full_time" or "part_time"
             
         Returns:
             List of RoleFamily objects (max 5), sorted by match score
         """
         degree = degree.strip()
         skills = skills.strip()
+        mode = mode.lower()
 
         if not degree and not skills:
             return []
 
         soc_scores = Counter()
 
-        # Score by degree
-        if degree:
-            degree_maps = SocDegreeMap.objects.filter(
-                degree_subject__icontains=degree
-            ).select_related("soc")
-            for dm in degree_maps:
-                soc_scores[dm.soc_id] += self.DEGREE_WEIGHT
-
-        # Score by skills
-        if skills:
-            skill_list = [s.strip() for s in skills.split(",") if s.strip()]
-            for skill in skill_list:
-                skill_maps = SocSkillMap.objects.filter(
-                    skill__icontains=skill
+        if mode == "part_time":
+            # For part-time, use part-time friendly SOCs and weight by skill match only
+            if skills:
+                skill_list = [s.strip() for s in skills.split(",") if s.strip()]
+                for skill in skill_list:
+                    skill_maps = SocSkillMap.objects.filter(
+                        skill__icontains=skill
+                    ).select_related("soc")
+                    for sm in skill_maps:
+                        if sm.soc_id in self.PART_TIME_FRIENDLY_SOCS:
+                            soc_scores[sm.soc_id] += self.SKILL_WEIGHT * 2  # Higher weight for part-time skills
+            # For part-time, degree matching is less relevant
+        else:
+            # Full-time mode: use degree and skills mapping
+            # Score by degree
+            if degree:
+                degree_maps = SocDegreeMap.objects.filter(
+                    degree_subject__icontains=degree
                 ).select_related("soc")
-                for sm in skill_maps:
-                    soc_scores[sm.soc_id] += self.SKILL_WEIGHT
+                for dm in degree_maps:
+                    soc_scores[dm.soc_id] += self.DEGREE_WEIGHT
+
+            # Score by skills
+            if skills:
+                skill_list = [s.strip() for s in skills.split(",") if s.strip()]
+                for skill in skill_list:
+                    skill_maps = SocSkillMap.objects.filter(
+                        skill__icontains=skill
+                    ).select_related("soc")
+                    for sm in skill_maps:
+                        soc_scores[sm.soc_id] += self.SKILL_WEIGHT
 
         # Get top SOC codes
         top_soc_ids = [soc_id for soc_id, _ in soc_scores.most_common(self.MAX_ROLES)]

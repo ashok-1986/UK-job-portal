@@ -66,13 +66,15 @@ def role_discover(request):
     """Role discovery: degree + skills → 3–5 role families with SOC codes + reasoning."""
     degree = request.GET.get("degree", "").strip()
     skills = request.GET.get("skills", "").strip()
+    mode = request.GET.get("mode", "full_time")  # full_time or part_time
 
     service = RoleDiscoveryService()
-    role_families = service.discover(degree=degree, skills=skills)
+    role_families = service.discover(degree=degree, skills=skills, mode=mode)
 
     context = {
         "degree": degree,
         "skills": skills,
+        "mode": mode,
         "role_families": role_families,
     }
     return render(request, "jobs/role_discover.html", context)
