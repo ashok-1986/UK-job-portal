@@ -305,6 +305,14 @@ def company_index(request):
     return render(request, "jobs/company_index.html", context)
 
 
+@require_GET
+def vacancy_detail(request, pk: int):
+    """Vacancy detail page."""
+    vacancy = get_object_or_404(Vacancy, pk=pk)
+    context = {"vacancy": vacancy}
+    return render(request, "jobs/vacancy_detail.html", context)
+
+
 @login_required
 @require_GET
 def checkout_start(request, tier: str):

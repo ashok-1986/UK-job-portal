@@ -1193,6 +1193,16 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   gap: var(--space-12);
   flex-wrap: wrap;
 }
+
+/* Margin utilities */
+.mt-16 { margin-top: var(--space-16); }
+.mt-32 { margin-top: var(--space-32); }
+.mt-48 { margin-top: var(--space-48); }
+
+/* Text alignment */
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
 .sic-item--warning {
   background: var(--color-warning-bg);
   border-color: var(--color-marker);

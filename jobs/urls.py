@@ -12,5 +12,6 @@ urlpatterns = [
     path("cv-pack/", views.cv_pack, name="cv_pack"),
     path("companies/", views.company_index, name="company_index"),
     path("companies/<str:company_number>/", views.company_detail, name="company_detail"),
+    path("vacancy/<int:pk>/", views.vacancy_detail, name="vacancy_detail"),
     path("salaries/", views.salary_index, name="salaries"),
 ]
