@@ -3,7 +3,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.test import SimpleTestCase, TestCase
-from django.urls import get_resolver
+from django.urls import get_resolver, reverse
 
 
 def routes(patterns, prefix=""):
@@ -71,3 +71,18 @@ class PlatformTests(TestCase):
         self.assertContains(response, 'popovertarget="account-sheet"')  # native popover opens it
         self.assertContains(response, 'id="account-sheet"')
         self.assertContains(response, 'type="module"')
+
+    def test_nav_labels_say_what_each_page_is(self):
+        response = self.client.get("/")
+        self.assertContains(response, f'<a class="masthead-link" href="{reverse("jobs:role_discover")}">Your roles</a>')
+        self.assertContains(response, f'<a class="masthead-link" href="{reverse("jobs:search")}">Sponsors</a>')
+        self.assertNotContains(response, ">Jobs</a>")  # the register lists licences, not jobs
+
+    def test_current_page_is_marked_on_namespaced_routes(self):
+        response = self.client.get(reverse("jobs:search"))
+        self.assertContains(response, f'href="{reverse("jobs:search")}" aria-current="page"')
+
+    def test_phone_menu_carries_the_section_links(self):
+        sheet = self.client.get("/").content.decode().split('id="account-sheet"', 1)[1].split("</nav>", 1)[0]
+        for name in ("jobs:role_discover", "jobs:search", "jobs:company_index", "jobs:salaries", "disciplines:index", "stories:index"):
+            self.assertIn(f'href="{reverse(name)}"', sheet, name)

@@ -220,6 +220,8 @@ a.wordmark:hover { color: var(--color-wine); }
 .sheet-nav { display: flex; flex-direction: column; gap: var(--space-12); }
 .sheet-nav form { margin: 0; }
 .sheet-nav .pill { width: 100%; }
+.sheet-nav .masthead-link { display: flex; align-items: center; min-height: 48px; padding-block: 0; } /* thumb-sized, like the pills */
+.sheet-nav .masthead-link + .pill { margin-top: var(--space-12); }
 .sheet-scrim { position: fixed; inset: 0; z-index: 20; background: rgb(18 18 18 / 0.4); opacity: 0; }
 
 /* Square eyebrow */

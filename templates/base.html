@@ -27,7 +27,8 @@
   {# A native popover, so the menu works without JavaScript; static/js/motion.js adds the drag and springs. #}
   <div id="account-sheet" class="sheet" popover role="dialog" aria-label="Menu">
     <div class="sheet-grabber" aria-hidden="true"></div>
-    <nav class="sheet-nav" aria-label="Account">{% include "partials/account_links.html" with variant="sheet" %}</nav>
+    {# Phones hide the masthead links, so the sheet carries them too. #}
+    <nav class="sheet-nav" aria-label="Primary">{% include "partials/account_links.html" with variant="sections" %}{% include "partials/account_links.html" with variant="sheet" %}</nav>
   </div>
   <div class="sheet-scrim" hidden></div>
   <main>
