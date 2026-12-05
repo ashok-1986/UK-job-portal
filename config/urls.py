@@ -10,5 +10,6 @@ urlpatterns = [
     path("stories/", include("stories.urls")),
     path("legal/", include("legal.urls")),
     path("billing/", include("billing.urls")),
+    path("tools/", include("free_tools.urls")),
     path("", include("accounts.urls")),
 ]

@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "legal",
     "reference",
     "billing",
+    "free_tools",
 ]
 
 MIDDLEWARE = [
