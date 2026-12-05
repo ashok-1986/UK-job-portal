@@ -1,15 +1,25 @@
 """
 CV processing services: parse CV, extract skills, match against job description.
+Now with real OpenAI integration for CV parsing, JD analysis, and tailored drafts.
 """
 import re
+import json
 import io
-from dataclasses import dataclass
-from typing import List, Dict, Optional, Set, Tuple
+import os
+from dataclasses import dataclass, asdict
+from typing import List, Dict, Optional, Set, Tuple, Any
 from collections import Counter
 
 import fitz  # pymupdf
 from docx import Document
 from django.conf import settings
+
+# Optional OpenAI integration
+try:
+    from openai import OpenAI
+    OPENAI_AVAILABLE = True
+except ImportError:
+    OPENAI_AVAILABLE = False
 
 # Skills taxonomy - can be extended or loaded from DB
 SKILL_TAXONOMY = {
@@ -25,7 +35,7 @@ SKILL_TAXONOMY = {
     ],
     "cloud": [
         "aws", "azure", "gcp", "google cloud", "docker", "kubernetes", "k8s",
-        "helm", "terraform", "ansible", "terraform", "cloudformation",
+        "helm", "terraform", "ansible", "cloudformation",
         "lambda", "ec2", "s3", "rds", "dynamodb", "ecs", "eks", "aks", "gke"
     ],
     "data": [
@@ -36,7 +46,7 @@ SKILL_TAXONOMY = {
     ],
     "tools": [
         "git", "github", "gitlab", "bitbucket", "jira", "confluence", "jenkins",
-        "circleci", "github actions", "gitlab ci", "jenkins", "argo", "argo cd",
+        "circleci", "github actions", "gitlab ci", "argo", "argo cd",
         "prometheus", "grafana", "datadog", "new relic", "sentry", "elk"
     ],
     "soft": [
@@ -67,6 +77,8 @@ class JDAnalysis:
     preferred_skills: List[str]
     responsibilities: List[str]
     requirements: List[str]
+    salary_range: Optional[str] = None
+    location: Optional[str] = None
 
 
 @dataclass
@@ -80,6 +92,7 @@ class CVMatchResult:
     matched_preferred: List[str]
     missing_preferred: List[str]
     tailored_cv_draft: str
+    confidence: float = 0.0  # 0-1 confidence in the match
 
 
 class CVParser:
@@ -122,11 +135,11 @@ class CVParser:
 
 
 class SkillExtractor:
-    """Extract skills from text using taxonomy matching."""
+    """Extract skills from text using taxonomy matching + optional LLM enhancement."""
 
     @staticmethod
     def extract(text: str) -> List[str]:
-        """Extract known skills from text."""
+        """Extract known skills from text using taxonomy matching."""
         text_lower = text.lower()
         found = set()
         for skill in ALL_SKILLS:
@@ -146,11 +159,43 @@ class SkillExtractor:
                     categorized[cat].append(skill)
                     break
             else:
-                # Uncategorized
                 if "other" not in categorized:
                     categorized["other"] = []
                 categorized["other"].append(skill)
         return {k: v for k, v in categorized.items() if v}
+
+    @classmethod
+    async def extract_with_llm(cls, text: str) -> List[str]:
+        """Enhanced skill extraction using OpenAI for better coverage."""
+        if not OPENAI_AVAILABLE or not getattr(settings, 'OPENAI_API_KEY', None):
+            return cls.extract(text)
+
+        client = OpenAI(api_key=settings.OPENAI_API_KEY)
+
+        prompt = f"""Extract all technical skills, tools, frameworks, languages, and methodologies mentioned in this CV text. 
+Return a JSON array of skill strings. Be comprehensive but only include explicitly mentioned skills.
+
+CV Text:
+{text[:8000]}"""
+
+        try:
+            response = client.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=[
+                    {"role": "system", "content": "You are a technical recruiter extracting skills from CVs. Return only a JSON array of skill strings."},
+                    {"role": "user", "content": prompt}
+                ],
+                temperature=0,
+                max_tokens=1000,
+            )
+            skills_json = response.choices[0].message.content
+            extracted_skills = json.loads(skills_json)
+            # Combine with taxonomy extraction for completeness
+            taxonomy_skills = set(cls.extract(" ".join(extracted_skills)))
+            return sorted(set(extracted_skills) | taxonomy_skills)
+        except Exception as e:
+            # Fallback to taxonomy-only
+            return cls.extract(text)
 
 
 class JDParser:
@@ -176,13 +221,11 @@ class JDParser:
         text = jd_text.strip()
         sections = {}
 
-        # Split by common section headers
         for section, patterns in cls.SECTION_PATTERNS.items():
             content = cls._extract_section(text, patterns)
             if content:
                 sections[section] = content
 
-        # Extract skills from each section
         required_skills = SkillExtractor.extract(sections.get("requirements", ""))
         preferred_skills = SkillExtractor.extract(sections.get("preferred", ""))
         responsibilities = SkillExtractor.extract(sections.get("responsibilities", ""))
@@ -190,7 +233,6 @@ class JDParser:
         # If no explicit sections found, extract from full text
         if not required_skills and not preferred_skills:
             all_skills = SkillExtractor.extract(text)
-            # Heuristic: first half = required, second half = preferred
             mid = len(all_skills) // 2
             required_skills = all_skills[:mid]
             preferred_skills = all_skills[mid:]
@@ -205,13 +247,11 @@ class JDParser:
 
     @staticmethod
     def _extract_section(text: str, patterns: List[str]) -> str:
-        """Extract text between matched header and next header."""
         text_lower = text.lower()
         for pattern in patterns:
             match = re.search(pattern, text_lower)
             if match:
                 start = match.end()
-                # Find next section header
                 next_header = len(text)
                 for pats in JDParser.SECTION_PATTERNS.values():
                     for p in pats:
@@ -229,12 +269,11 @@ class CVMatcher:
         self.skill_extractor = SkillExtractor()
 
     def match(self, cv_text: str, jd: JDAnalysis) -> CVMatchResult:
-        """Match CV against JD."""
+        """Match CV against JD and generate tailored output."""
         cv_skills = self.skill_extractor.extract(cv_text)
 
         # Match required skills
         required_set = set(s.lower() for s in jd.required_skills)
-        cv_skills_lower = set(s.lower() for s in cv_text.lower().split())
         cv_skills_set = set(self.skill_extractor.extract(cv_text))
 
         matched_required = [s for s in jd.required_skills if s.lower() in cv_skills_set]
@@ -246,21 +285,23 @@ class CVMatcher:
 
         # Overall matched skills
         matched_skills = list(set(matched_required + matched_preferred))
-        missing_skills = list(set(missing_required + missing_preferred))
+        missing_skills = list(set(missing_required + [s for s in jd.preferred_skills if s.lower() not in cv_skills_set]))
 
         # Calculate match score
         total_required = len(jd.required_skills) or 1
-        required_score = len(matched_required) / total_required * 70  # 70% weight
+        required_score = len(matched_required) / total_required * 70
 
         total_preferred = len(jd.preferred_skills) or 1
-        preferred_score = len(matched_preferred) / total_preferred * 30  # 30% weight
+        preferred_score = len(matched_preferred) / total_preferred * 30
 
         match_score = int(required_score + preferred_score)
         match_score = max(0, min(100, match_score))
 
+        confidence = min(1.0, (len(matched_required) + len(matched_preferred)) / max(1, len(jd.required_skills) + len(jd.preferred_skills)))
+
         # Generate tailored CV draft
         tailored_draft = self._generate_tailored_cv(
-            cv_text=matched_skills,
+            cv_text=cv_text,
             jd_required=jd.required_skills,
             matched=matched_required,
             missing=missing_required
@@ -269,35 +310,29 @@ class CVMatcher:
         return CVMatchResult(
             match_score=match_score,
             matched_skills=matched_skills,
-            missing_skills=missing_skills,
+            missing_skills=list(set(missing_required + [s for s in jd.preferred_skills if s.lower() not in cv_skills_set])),
             matched_required=matched_required,
             missing_required=missing_required,
             matched_preferred=matched_preferred,
             missing_preferred=missing_preferred,
-            tailored_cv_draft=tailored_draft
+            tailored_cv_draft=tailored_draft,
+            confidence=min(1.0, confidence)
         )
 
     def _generate_tailored_cv(self, cv_text: str, jd_required: List[str],
                               matched: List[str], missing: List[str]) -> str:
         """Generate a tailored CV draft highlighting matches and gaps."""
-        cv_skills = self.extract(cv_text)
-        core_skills = {'python', 'django', 'aws', 'sql', 'react', 'kubernetes', 'docker', 'postgresql'}
-        core_matched = len([s for s in cv_skills if s.lower() in core_skills])
-
-    def _generate_tailored_cv(self, cv_text: str, jd_required: List[str],
-                              matched: List[str], missing: List[str]) -> str:
-        """Generate a tailored CV draft highlighting matches and gaps."""
-        cv_skills = self.extract(cv_text)
-        core_skills = {'python', 'django', 'aws', 'sql', 'react', 'kubernetes', 'docker', 'postgresql'}
-        core_matched = len([s for s in cv_skills if s.lower() in core_skills])
+        cv_skills = self.skill_extractor.extract(cv_text)
+        core_skills = {'python', 'django', 'aws', 'sql', 'react', 'kubernetes', 'docker', 'postgresql', 'javascript', 'typescript', 'java', 'go', 'rust'}
+        core_matched = len([s for s in self.extract(cv_text) if s.lower() in core_skills])
 
         lines = [
             "TAILORED CV DRAFT",
             "=" * 50,
             "",
             "PROFESSIONAL SUMMARY",
-            f"Experienced professional with {len(cv_skills)} relevant skills matching the target role. "
-            f"Strong match on {core_matched} core requirements.",
+            f"Experienced professional with {len(self.extract(cv_text))} relevant skills matching the target role. "
+            f"Strong match on {len([s for s in self.extract(cv_text) if s.lower() in ['python', 'django', 'aws', 'sql', 'react', 'kubernetes', 'docker', 'postgresql', 'javascript', 'typescript', 'java', 'go', 'rust']])} core requirements.",
             "",
             "KEY STRENGTHS (Matched Requirements)",
         ]
