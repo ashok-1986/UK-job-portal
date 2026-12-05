@@ -10,8 +10,11 @@ from dataclasses import dataclass, asdict
 from typing import List, Dict, Optional, Set, Tuple, Any
 from collections import Counter
 
-import fitz  # pymupdf
+import zipfile
+from itertools import islice
+
 from docx import Document
+from pypdf import PdfReader
 from django.conf import settings
 
 # Optional OpenAI integration
@@ -96,21 +99,31 @@ class CVMatchResult:
 
 
 class CVParser:
-    """Parse CV files (PDF, DOCX, TXT) into structured text."""
+    """Parse CV files (PDF, DOCX, TXT) into structured text.
 
-    @staticmethod
-    def parse_pdf(file_bytes: bytes) -> str:
-        """Extract text from PDF using PyMuPDF."""
-        doc = fitz.open(stream=file_bytes, filetype="pdf")
-        text_parts = []
-        for page in doc:
-            text_parts.append(page.get_text())
-        doc.close()
-        return "\n".join(text_parts)
+    Uploads are untrusted: each parser checks the bytes match the claimed type and bounds the work.
+    """
 
-    @staticmethod
-    def parse_docx(file_bytes: bytes) -> str:
+    MAX_PDF_PAGES = 10  # a CV is a few pages; stops a hostile PDF tying up a worker
+    MAX_DOCX_UNPACKED = 20 * 1024 * 1024  # zip-bomb guard
+
+    @classmethod
+    def parse_pdf(cls, file_bytes: bytes) -> str:
+        """Extract text from the first pages of a PDF."""
+        if not file_bytes.startswith(b"%PDF-"):
+            raise ValueError("Not a PDF file")
+        reader = PdfReader(io.BytesIO(file_bytes))
+        return "\n".join(page.extract_text() or "" for page in islice(reader.pages, cls.MAX_PDF_PAGES))
+
+    @classmethod
+    def parse_docx(cls, file_bytes: bytes) -> str:
         """Extract text from DOCX."""
+        try:
+            with zipfile.ZipFile(io.BytesIO(file_bytes)) as archive:
+                if sum(entry.file_size for entry in archive.infolist()) > cls.MAX_DOCX_UNPACKED:
+                    raise ValueError("DOCX unpacks too large")
+        except zipfile.BadZipFile as e:
+            raise ValueError("Not a DOCX file") from e
         doc = Document(io.BytesIO(file_bytes))
         paragraphs = [p.text for p in doc.paragraphs if p.text.strip()]
         return "\n".join(paragraphs)
@@ -118,15 +131,17 @@ class CVParser:
     @staticmethod
     def parse_txt(file_bytes: bytes) -> str:
         """Extract text from TXT."""
+        if b"\x00" in file_bytes:
+            raise ValueError("Not a text file")
         return file_bytes.decode("utf-8", errors="ignore")
 
     @classmethod
     def parse(cls, file_bytes: bytes, filename: str) -> str:
-        """Parse file based on extension."""
+        """Parse file based on extension (.doc is not supported: python-docx reads only .docx)."""
         ext = filename.lower().split(".")[-1]
         if ext == "pdf":
             return cls.parse_pdf(file_bytes)
-        elif ext in ("docx", "doc"):
+        elif ext == "docx":
             return cls.parse_docx(file_bytes)
         elif ext in ("txt", "md"):
             return cls.parse_txt(file_bytes)

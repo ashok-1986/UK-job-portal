@@ -1,14 +1,120 @@
-"""Entitlement lookup, the CV Pack gate, and the vacancy page."""
+"""Entitlement lookup, the CV Pack gate and uploads, the vacancy page, and vacancy source wiring."""
+import io
+import zipfile
 from datetime import timedelta
 
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
+from docx import Document
 
 from accounts.tests import make_user
 from billing.models import Entitlement, Tier
+from jobs.cv_services import CVParser
 from jobs.models import Vacancy
 from jobs.services import EntitlementService
+from jobs.vacancy_services import RSSSource, VacancyIngestionService
+
+
+def tiny_pdf(text):
+    """A one-page PDF showing `text`, built by hand so the test needs no PDF writer."""
+    stream = f"BT /F1 12 Tf 20 100 Td ({text}) Tj ET".encode()
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 144] /Contents 4 0 R"
+        b" /Resources << /Font << /F1 5 0 R >> >> >>",
+        b"<< /Length %d >>\nstream\n%s\nendstream" % (len(stream), stream),
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    out, offsets = b"%PDF-1.4\n", []
+    for number, body in enumerate(objects, 1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n%s\nendobj\n" % (number, body)
+    xref = len(out)
+    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1)
+    out += b"".join(b"%010d 00000 n \n" % offset for offset in offsets)
+    return out + b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objects) + 1, xref)
+
+
+def docx_bytes(text):
+    buffer = io.BytesIO()
+    document = Document()
+    document.add_paragraph(text)
+    document.save(buffer)
+    return buffer.getvalue()
+
+
+class CVParserTests(SimpleTestCase):
+    def test_reads_pdf_docx_and_text(self):
+        self.assertIn("Python developer", CVParser.parse(tiny_pdf("Python developer"), "cv.pdf"))
+        self.assertIn("SQL analyst", CVParser.parse(docx_bytes("SQL analyst"), "cv.docx"))
+        self.assertEqual(CVParser.parse(b"Excel modelling", "cv.txt"), "Excel modelling")
+
+    def test_content_must_match_the_extension(self):
+        for data, name in ((b"not a pdf", "cv.pdf"), (b"not a zip", "cv.docx"), (b"bin\x00ary", "cv.txt")):
+            with self.assertRaises(ValueError, msg=name):
+                CVParser.parse(data, name)
+
+    def test_old_doc_format_is_refused(self):
+        with self.assertRaises(ValueError):
+            CVParser.parse(b"\xd0\xcf\x11\xe0", "cv.doc")
+
+    def test_docx_that_unpacks_huge_is_refused(self):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("word/document.xml", b"\x00" * (CVParser.MAX_DOCX_UNPACKED + 1))
+        with self.assertRaises(ValueError):
+            CVParser.parse(buffer.getvalue(), "cv.docx")
+
+
+class CvUploadTests(TestCase):
+    def setUp(self):
+        user = make_user()
+        Entitlement.objects.create(user=user, tier=Tier.SCAN_CV_PACK)
+        self.client.force_login(user)
+
+    def upload(self, data, name):
+        return self.client.post(reverse("jobs:cv_pack"), {
+            "cv_file": SimpleUploadedFile(name, data), "job_description": "We need Python and SQL.",
+        })
+
+    def test_a_readable_cv_gets_a_result(self):
+        self.assertTemplateUsed(self.upload(tiny_pdf("Python and SQL"), "cv.pdf"), "jobs/cv_pack_result.html")
+
+    def test_oversized_file_is_refused(self):
+        response = self.upload(b"a" * (5 * 1024 * 1024 + 1), "cv.txt")
+        self.assertContains(response, "over 5 MB", status_code=400)
+
+    def test_unreadable_file_is_refused_not_a_server_error(self):
+        response = self.upload(b"MZ\x90\x00 not really a pdf", "cv.pdf")
+        self.assertContains(response, "couldn&#x27;t read that file", status_code=400)
+
+
+class SocDataTests(SimpleTestCase):
+    """Every SOC code the app uses must be an official SOC 2020 code from data/soc/occupations.csv."""
+
+    def test_mappings_and_part_time_list_use_known_codes(self):
+        import csv
+        from django.conf import settings
+        from jobs.services import RoleDiscoveryService
+
+        soc = settings.BASE_DIR / "data" / "soc"
+        read = lambda name: list(csv.DictReader(open(soc / name, encoding="utf-8")))
+        codes = {row["code"] for row in read("occupations.csv")}
+        for name in ("degree_map.csv", "skill_map.csv"):
+            self.assertEqual({row["soc_code"] for row in read(name)} - codes, set(), name)
+        self.assertEqual(RoleDiscoveryService.PART_TIME_FRIENDLY_SOCS - codes, set())
+
+
+class VacancySourceTests(SimpleTestCase):
+    def test_add_rss_passes_the_feed_url(self):
+        service = VacancyIngestionService()
+        service.add_rss("https://jobs.example.test/feed.xml", "Example Ltd")
+        source = service.sources[0]
+        self.assertIsInstance(source, RSSSource)
+        self.assertEqual(source.feed_url, "https://jobs.example.test/feed.xml")
 
 
 class TierForTests(TestCase):

@@ -352,7 +352,7 @@ class VacancyIngestionService:
         self.add_source(AshbySource(company_name))
 
     def add_rss(self, feed_url: str, company_name: str):
-        self.add_source(RSSSource(company_name))
+        self.add_source(RSSSource(feed_url, company_name))
 
     def ingest_all(self, dry_run: bool = False) -> Dict[str, int]:
         """Ingest vacancies from all sources."""

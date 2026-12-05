@@ -1,4 +1,5 @@
 """Views for job search, company profiles, role discovery, and candidate dashboard."""
+import logging
 from collections import Counter
 from django.contrib.auth.decorators import login_not_required, login_required
 from django.db.models import Count, Q, Case, When, IntegerField
@@ -14,6 +15,8 @@ from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
 from jobs.services import RoleDiscoveryService, ShortlistService, EntitlementService
 from jobs.cv_services import CVParser, JDParser, CVMatcher
 
+logger = logging.getLogger(__name__)
+MAX_CV_BYTES = 5 * 1024 * 1024
 
 @login_not_required
 @require_GET
@@ -191,8 +194,17 @@ def cv_pack(request):
         job_description = request.POST.get("job_description", "").strip()
 
         if cv_file and job_description:
-            # Parse CV
-            cv_text = CVParser.parse(cv_file.read(), cv_file.name)
+            if cv_file.size > MAX_CV_BYTES:
+                return render(request, "jobs/cv_pack.html", {
+                    "error": "That file is over 5 MB. Please upload a smaller CV.",
+                }, status=400)
+            try:
+                cv_text = CVParser.parse(cv_file.read(), cv_file.name)
+            except Exception as e:  # any parser failure on an untrusted file is the user's file, not a server error
+                logger.info("CV upload rejected: %s", type(e).__name__)
+                return render(request, "jobs/cv_pack.html", {
+                    "error": "We couldn't read that file. Upload your CV as a PDF, DOCX or plain-text file.",
+                }, status=400)
 
             # Parse JD
             jd = JDParser.parse(job_description)
