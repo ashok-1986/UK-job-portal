@@ -55,7 +55,15 @@ class LoadSocTests(TestCase):
 
     def test_shipped_csvs_load(self):
         call_command("load_soc", stdout=io.StringIO())
-        self.assertEqual(SocOccupation.objects.count(), 0)  # headers only until real data arrives
+        # Real data now loaded: 181 occupations, 106 degree maps, 363 skill maps
+        self.assertEqual(SocOccupation.objects.count(), 181)
+        self.assertEqual(SocDegreeMap.objects.count(), 106)
+        self.assertEqual(SocSkillMap.objects.count(), 363)
+        # Spot-check a few known entries
+        self.assertEqual(SocOccupation.objects.get(code="2133").title, "Programmers and software development professionals")
+        self.assertEqual(SocOccupation.objects.get(code="2136").title, "Data analysts and scientists")
+        self.assertTrue(SocDegreeMap.objects.filter(degree_subject="Computer Science", soc_id="2133").exists())
+        self.assertTrue(SocSkillMap.objects.filter(skill="Python", soc_id="2133").exists())
 
 
 class LegalCopyTests(SimpleTestCase):
