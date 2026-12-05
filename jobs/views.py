@@ -10,6 +10,7 @@ from django.conf import settings
 from reference.models import SocDegreeMap, SocOccupation, SocSkillMap
 from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
 from jobs.services import RoleDiscoveryService, ShortlistService, EntitlementService
+from jobs.cv_services import CVParser, JDParser, CVMatcher
 
 
 @require_GET
@@ -172,6 +173,7 @@ def dashboard(request):
 def cv_pack(request):
     """CV Pack: upload CV + JD → match score, missing skills, tailored draft."""
     from jobs.services import EntitlementService
+    from jobs.cv_services import CVParser, JDParser, CVMatcher
 
     # Check entitlement
     user_tier = getattr(request.user, 'entitlement', None)
@@ -187,13 +189,25 @@ def cv_pack(request):
         job_description = request.POST.get("job_description", "").strip()
 
         if cv_file and job_description:
-            # In production: parse CV, extract skills, match against JD
-            # For now, return placeholder results
+            # Parse CV
+            cv_text = CVParser.parse(cv_file.read(), cv_file.name)
+
+            # Parse JD
+            jd = JDParser.parse(job_description)
+
+            # Match CV against JD
+            matcher = CVMatcher()
+            result = matcher.match(cv_text, jd)
+
             context = {
-                "match_score": 78,
-                "missing_skills": ["AWS", "Kubernetes", "CI/CD"],
-                "matched_skills": ["Python", "Django", "PostgreSQL", "REST APIs"],
-                "tailored_cv_draft": "Tailored CV draft would appear here...",
+                "match_score": result.match_score,
+                "missing_skills": result.missing_skills,
+                "matched_skills": result.matched_skills,
+                "matched_required": result.matched_required,
+                "missing_required": result.missing_required,
+                "matched_preferred": result.matched_preferred,
+                "missing_preferred": result.missing_preferred,
+                "tailored_cv_draft": result.tailored_cv_draft,
                 "job_description": job_description,
             }
             return render(request, "jobs/cv_pack_result.html", context)
