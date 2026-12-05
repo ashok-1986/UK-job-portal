@@ -162,13 +162,9 @@ def dashboard(request):
         "rejected": applications_qs.filter(status=Application.Status.REJECTED)[:10],
     }
 
-    # Profile completion %
-    profile_completion = 82  # placeholder - could calculate based on profile fields
-
     context = {
         "is_full_time": is_full_time,
         "applications": applications,
-        "profile_completion": profile_completion,
         "user": request.user,
         "can_access_cv": can_access_cv,
         "current_tier": tier,

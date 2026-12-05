@@ -15,6 +15,7 @@ from jobs.cv_services import CVParser
 from jobs.models import Vacancy
 from jobs.services import EntitlementService
 from jobs.vacancy_services import RSSSource, VacancyIngestionService
+from sponsors.models import CompaniesHouseMatch, Sponsor, SponsorIngest
 
 
 def tiny_pdf(text):
@@ -148,6 +149,22 @@ class CvPackGateTests(TestCase):
         response = self.client.get(reverse("jobs:dashboard"))
         self.assertEqual(response.context["current_tier"], Tier.ACCESS_90_DAY)
         self.assertTrue(response.context["can_access_cv"])
+
+
+class ShortlistPageTests(TestCase):
+    def test_shortlist_with_results_renders(self):
+        # It used to 500: each row posted to a save_role route that was never added.
+        ingest = SponsorIngest.objects.create(source_url="https://example.test/register.csv", sha256="0" * 64, status="active")
+        sponsor = Sponsor.objects.create(
+            ingest=ingest, organisation_name="Example Analytics Ltd", normalised_name="EXAMPLE ANALYTICS",
+            town="London", route="Skilled Worker",
+        )
+        CompaniesHouseMatch.objects.create(sponsor=sponsor, match_score=0, match_method="none", band="unmatched")
+        self.assertContains(self.client.get(reverse("jobs:shortlist")), "Example Analytics Ltd")
+
+    def test_dashboard_shows_no_made_up_figures(self):
+        self.client.force_login(make_user())
+        self.assertNotContains(self.client.get(reverse("jobs:dashboard")), "% complete")
 
 
 class VacancyDetailTests(TestCase):
