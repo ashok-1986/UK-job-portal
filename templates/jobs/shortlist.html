@@ -3,6 +3,7 @@
 {% block head_extra %}
   <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
   <script type="module" src="{% static 'js/TechText.js' %}"></script>
+  <script src="{% static 'js/shortlist.js' %}"></script>
 {% endblock %}
 {% block content %}
 
@@ -133,6 +134,16 @@
           {% else %}
           <span class="result-item__company t-body">No Companies House match</span>
           {% endif %}
+        </div>
+        <div class="result-item__actions">
+          <form method="post" action="{% url 'jobs:save_role' %}" class="save-role-form" data-sponsor-id="{{ item.sponsor_id }}">
+            {% csrf_token %}
+            <input type="hidden" name="sponsor_id" value="{{ item.sponsor_id }}">
+            <input type="hidden" name="action" value="save">
+            <button type="submit" class="pill pill--secondary save-btn" title="Save to shortlist">
+              <span class="save-icon">★</span> Save
+            </button>
+          </form>
         </div>
       </li>
       {% empty %}

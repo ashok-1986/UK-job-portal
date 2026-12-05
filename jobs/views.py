@@ -131,7 +131,7 @@ def shortlist(request):
 def dashboard(request):
     """Candidate dashboard: applications pipeline, saved roles, profile completion."""
     from accounts.models import Profile
-    from django.db.models import Count
+    from billing.models import Application
     from jobs.services import EntitlementService
 
     profile = request.user.profile
@@ -142,27 +142,32 @@ def dashboard(request):
     tier = user_tier.tier if user_tier else "free"
     can_access_cv = EntitlementService.can_access(tier, "cv_pack")
 
-    # Get user's applications (would need an Application model in production)
-    # For now, show placeholder data
+    # Get user's applications
+    applications_qs = Application.objects.filter(user=request.user).select_related(
+        "sponsor", "sponsor__ch_match"
+    ).order_by("-created_at")
+
     applications = {
-        "applied": [],
-        "in_review": [],
-        "decision": [],
+        "saved": applications_qs.filter(status=Application.Status.SAVED)[:10],
+        "applied": applications_qs.filter(status=Application.Status.APPLIED)[:10],
+        "in_review": applications_qs.filter(status=Application.Status.IN_REVIEW)[:10],
+        "interview": applications_qs.filter(status=Application.Status.INTERVIEW)[:10],
+        "offer": applications_qs.filter(status=Application.Status.OFFER)[:5],
+        "rejected": applications_qs.filter(status=Application.Status.REJECTED)[:10],
     }
 
-    # Saved roles (would need a SavedRole model)
-    saved_roles = []
-
     # Profile completion %
-    profile_completion = 82  # placeholder
+    profile_completion = 82  # placeholder - could calculate based on profile fields
 
     context = {
         "is_full_time": is_full_time,
         "applications": applications,
-        "saved_roles": saved_roles,
         "profile_completion": profile_completion,
         "user": request.user,
-        "can_access_cv": can_access_cv,
+        "can_access_cv": EntitlementService.can_access(
+            getattr(request.user, 'entitlement', None).tier if getattr(request.user, 'entitlement', None) else "free",
+            "cv_pack"
+        ),
         "current_tier": tier,
     }
     return render(request, "jobs/dashboard.html", context)
@@ -306,3 +311,43 @@ def checkout_start(request, tier: str):
     if tier not in dict(Tier.choices):
         return JsonResponse({"error": "Invalid tier"}, status=400)
     return redirect("billing:checkout_start", tier=tier)
+
+
+@login_required
+@require_http_methods(["POST"])
+def save_role(request):
+    """Save or unsave a role from the shortlist."""
+    import json
+    sponsor_id = request.POST.get("sponsor_id")
+    action = request.POST.get("action")  # "save" or "unsave"
+
+    if not sponsor_id or action not in ("save", "unsave"):
+        return JsonResponse({"error": "Invalid request"}, status=400)
+
+    try:
+        sponsor = Sponsor.objects.get(id=sponsor_id, ingest__status="active")
+    except Sponsor.DoesNotExist:
+        return JsonResponse({"error": "Sponsor not found"}, status=404)
+
+    if action == "save":
+        # Create or get saved application
+        application, created = Application.objects.get_or_create(
+            user=request.user,
+            sponsor=sponsor,
+            defaults={
+                "status": Application.Status.SAVED,
+                "job_title": sponsor.route,
+                "location": f"{sponsor.town}, {sponsor.county}" if sponsor.town else "",
+            }
+        )
+        if not created and application.status == Application.Status.SAVED:
+            return JsonResponse({"status": "already_saved"})
+        return JsonResponse({"status": "saved", "application_id": application.id})
+    else:
+        # Unsave - delete if saved, or update status
+        deleted, _ = Application.objects.filter(
+            user=request.user,
+            sponsor=sponsor,
+            status=Application.Status.SAVED
+        ).delete()
+        return JsonResponse({"status": "unsaved", "deleted": deleted > 0})
