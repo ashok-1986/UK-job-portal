@@ -175,6 +175,13 @@ class AccessTests(TestCase):
         self.assertContains(response, "student1@example.test")
         self.assertNotContains(response, "student2@example.test")
 
+    def test_account_page_leads_to_role_discovery(self):
+        make_user()
+        self.client.post(reverse("login"), {"username": "student1@example.test", "password": PASSWORD})
+        response = self.client.get(reverse("account"))
+        self.assertContains(response, f'<a class="pill pill--primary" href="{reverse("jobs:role_discover")}">Find your roles</a>')
+        self.assertNotContains(response, "being built")
+
     def test_part_time_account_goes_to_waitlist(self):
         make_user(mode=Profile.Mode.PART_TIME)
         self.client.post(reverse("login"), {"username": "student1@example.test", "password": PASSWORD})

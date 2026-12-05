@@ -105,7 +105,8 @@ def account(request):
         request, "Your account",
         f"Signed in as {request.user.email}.",
         "You chose: a full-time job with visa sponsorship.",
-        "Role suggestions and employer lists are being built. We will email you when they open.",
+        "Start with the roles your degree and skills point to, then see which employers hold a sponsor licence.",
+        action=(reverse("jobs:role_discover"), "Find your roles"),
     )
 
 
