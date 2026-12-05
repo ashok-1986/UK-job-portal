@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import List, Optional, Tuple
 from django.db.models import Count, Q, Case, When, IntegerField
 
+from billing.models import Tier
 from reference.models import SocDegreeMap, SocOccupation, SocSkillMap
 from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
 
@@ -299,19 +300,26 @@ class ShortlistService:
 class EntitlementService:
     """Manages user entitlements and feature access."""
 
+    # Keyed by Tier so they match what Entitlement.tier stores; ordered lowest to highest.
     TIER_FEATURES = {
-        "free": {"shortlist": False, "cv_pack": False, "rescans_days": 0},
-        "single": {"shortlist": True, "cv_pack": False, "rescans_days": 0},
-        "cv_pack": {"shortlist": True, "cv_pack": True, "rescans_days": 0},
-        "access_90": {"shortlist": True, "cv_pack": True, "rescans_days": 90},
+        Tier.FREE: {"shortlist": False, "cv_pack": False, "rescans_days": 0},
+        Tier.SINGLE_SCAN: {"shortlist": True, "cv_pack": False, "rescans_days": 0},
+        Tier.SCAN_CV_PACK: {"shortlist": True, "cv_pack": True, "rescans_days": 0},
+        Tier.ACCESS_90_DAY: {"shortlist": True, "cv_pack": True, "rescans_days": 90},
     }
 
     TIER_PRICES = {
-        "free": 0,
-        "single": 999,      # £9.99 in pence
-        "cv_pack": 1699,    # £16.99
-        "access_90": 1999,  # £19.99
+        Tier.FREE: 0,
+        Tier.SINGLE_SCAN: 999,      # £9.99 in pence
+        Tier.SCAN_CV_PACK: 1699,    # £16.99
+        Tier.ACCESS_90_DAY: 1999,   # £19.99
     }
+
+    @classmethod
+    def tier_for(cls, user) -> str:
+        """The user's highest tier among their active entitlements; free if none."""
+        active = [e.tier for e in user.entitlements.all() if e.is_active()]
+        return max(active, key=list(cls.TIER_FEATURES).index, default=Tier.FREE)
 
     @classmethod
     def get_features(cls, tier: str) -> dict:

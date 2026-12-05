@@ -1,18 +1,23 @@
 """
 Views for SumUp payment integration.
+
+SumUp's rule, which this module follows: never trust a notification or a redirect.
+Re-read the checkout from SumUp before changing an order (sync_order).
 """
+import json
 import logging
-from decimal import Decimal
+from datetime import timedelta
+
 from django.conf import settings
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_not_required, login_required
+from django.db import transaction
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import get_object_or_404, render, redirect
+from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 from sumup import Sumup
-from sumup.types import Currency
 
 from billing.models import Order, Tier, Entitlement
 from jobs.services import EntitlementService
@@ -25,17 +30,8 @@ def get_sumup_client():
     return Sumup(api_key=settings.SUMUP_API_KEY)
 
 
-def get_prices():
-    """Return tier prices in pence."""
-    return {
-        Tier.SINGLE_SCAN: 999,      # £9.99
-        Tier.SCAN_CV_PACK: 1699,    # £16.99
-        Tier.ACCESS_90_DAY: 1999,   # £19.99
-    }
-
-
 @login_required
-@require_GET
+@require_POST
 def checkout_start(request, tier: str):
     """Create a SumUp checkout session for the given tier."""
     if tier not in dict(Tier.choices):
@@ -44,8 +40,7 @@ def checkout_start(request, tier: str):
     if tier == Tier.FREE:
         return redirect("jobs:dashboard")
 
-    prices = get_prices()
-    amount_pence = prices.get(tier, 0)
+    amount_pence = EntitlementService.get_price(tier)
     if not amount_pence:
         return JsonResponse({"error": "Invalid tier"}, status=400)
 
@@ -66,11 +61,12 @@ def checkout_start(request, tier: str):
         checkout = sumup.checkouts.create(
             checkout_reference=checkout_reference,
             amount=amount_pence / 100.0,  # SumUp expects amount in major currency units
-            currency=Currency.GBP,
+            currency="GBP",  # sumup.types.Currency is a Literal type, not an enum
             merchant_code=settings.SUMUP_MERCHANT_CODE,
-            description=f"UK Sponsorship Portal - {tier.replace('_', ' ').title()}",
-            return_url=request.build_absolute_uri(reverse("billing:checkout_success")),
-            redirect_url=request.build_absolute_uri(reverse("billing:checkout_success")),
+            description=f"UK Sponsorship Portal - {Tier(tier).label}",
+            # return_url is SumUp's server-to-server callback; redirect_url is where the payer's browser lands.
+            return_url=request.build_absolute_uri(reverse("billing:sumup_webhook")),
+            redirect_url=request.build_absolute_uri(f"{reverse('billing:checkout_success')}?order={order.id}"),
             hosted_checkout={"enabled": True},
         )
     except Exception as e:
@@ -88,94 +84,74 @@ def checkout_start(request, tier: str):
     return redirect(checkout.hosted_checkout_url)
 
 
+def sync_order(order: Order) -> Order:
+    """Read the checkout's status from SumUp and settle a pending order. Safe to call repeatedly."""
+    if order.status != Order.Status.PENDING or not order.provider_ref:
+        return order
+
+    status = get_sumup_client().checkouts.get(order.provider_ref).status
+
+    with transaction.atomic():
+        # Lock the row: the webhook and the payer's redirect can arrive together.
+        order = Order.objects.select_for_update().get(pk=order.pk)
+        if order.status != Order.Status.PENDING:
+            return order
+        if status == "PAID":
+            order.status = Order.Status.PAID
+            expires_at = timezone.now() + timedelta(days=90) if order.tier == Tier.ACCESS_90_DAY else None
+            Entitlement.objects.update_or_create(
+                user=order.user, tier=order.tier, defaults={"order": order, "expires_at": expires_at}
+            )
+        elif status in ("FAILED", "EXPIRED"):
+            order.status = Order.Status.FAILED
+        else:
+            return order  # still PENDING at SumUp
+        order.save(update_fields=["status", "updated_at"])
+    return order
+
+
+@login_not_required
 @csrf_exempt
 @require_POST
 def sumup_webhook(request):
-    """Handle SumUp webhook notifications."""
-    import json
-    from sumup import Sumup
-
-    # Verify webhook signature
-    signature = request.headers.get("X-Sumup-Signature", "")
-    payload = request.body
-
-    sumup = Sumup(api_key=settings.SUMUP_API_KEY)
+    """SumUp's checkout callback. Only the checkout id is used; sync_order re-reads the rest
+    from SumUp, so a forged call cannot mark anything paid."""
     try:
-        event = sumup.parse_event_notification(payload, signature)
-    except Exception as e:
-        logger.warning(f"SumUp webhook verification failed: {e}")
+        checkout_id = str(json.loads(request.body)["id"])
+    except (ValueError, KeyError, TypeError):
         return HttpResponse(status=400)
 
-    # Process event
-    if event.event_type == "checkout.completed":
-        checkout = event.data
-        handle_checkout_completed(checkout)
-
+    order = Order.objects.filter(provider="sumup", provider_ref=checkout_id).first()
+    if order:
+        try:
+            sync_order(order)
+        except Exception:
+            logger.exception("SumUp sync failed for order %s", order.pk)
+            return HttpResponse(status=503)  # non-2xx, so SumUp tries again later
     return HttpResponse(status=200)
-
-
-def handle_checkout_completed(checkout):
-    """Process a completed checkout."""
-    provider_ref = checkout.id
-    try:
-        order = Order.objects.get(provider_ref=provider_ref)
-    except Order.DoesNotExist:
-        logger.warning(f"Order not found for checkout {provider_ref}")
-        return
-
-    if order.status == Order.Status.PAID:
-        return  # Already processed
-
-    # Update order
-    order.status = Order.Status.PAID
-    order.updated_at = timezone.now()
-    order.save(update_fields=["status", "updated_at"])
-
-    # Create or update entitlement
-    tier_map = {
-        "single_scan": Tier.SINGLE_SCAN,
-        "scan_cv_pack": Tier.SCAN_CV_PACK,
-        "access_90_day": Tier.ACCESS_90_DAY,
-    }
-    tier = tier_map.get(checkout.description.lower().replace(" ", "_"))
-    if tier:
-        expires_at = None
-        if tier == Tier.ACCESS_90_DAY:
-            expires_at = timezone.now() + timezone.timedelta(days=90)
-
-        Entitlement.objects.update_or_create(
-            user=order.user,
-            tier=tier,
-            defaults={
-                "order": order,
-                "expires_at": expires_at,
-            }
-        )
 
 
 @login_required
 @require_GET
 def checkout_success(request):
-    """Handle successful checkout redirect."""
-    checkout_id = request.GET.get("checkout_id")
-    if not checkout_id:
-        return render(request, "billing/checkout_error.html", {"error": "Missing checkout ID"})
-
-    # Verify payment status
-    sumup = Sumup(api_key=settings.SUMUP_API_KEY)
+    """Where SumUp sends the payer back. Shows the status SumUp reports, not what the URL claims."""
     try:
-        checkout = sumup.checkouts.get(checkout_id)
-        if checkout.status == "completed":
-            # Process will be handled by webhook, but we can show success immediately
-            return render(request, "billing/checkout_success.html", {
-                "tier": request.GET.get("tier", "single_scan"),
-            })
-    except Exception:
-        pass
+        order = Order.objects.get(pk=int(request.GET.get("order", "")), user=request.user)
+    except (ValueError, Order.DoesNotExist):
+        return render(request, "billing/checkout_error.html", {"error": "We couldn't find that order."}, status=404)
 
-    return render(request, "billing/checkout_success.html", {
-        "tier": request.GET.get("tier", "single_scan"),
-    })
+    try:
+        order = sync_order(order)
+    except Exception:
+        logger.exception("SumUp sync failed for order %s", order.pk)
+
+    if order.status == Order.Status.PAID:
+        return render(request, "billing/checkout_success.html", {"tier": order.get_tier_display()})
+    if order.status == Order.Status.PENDING:
+        error = "Your payment is still processing. Refresh this page in a minute."
+    else:
+        error = "The payment did not go through, so nothing was unlocked."
+    return render(request, "billing/checkout_error.html", {"error": error})
 
 
 @login_required

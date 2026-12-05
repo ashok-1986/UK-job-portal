@@ -2,7 +2,37 @@ import re
 from pathlib import Path
 
 from django.conf import settings
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
+from django.urls import get_resolver
+
+
+def routes(patterns, prefix=""):
+    for p in patterns:
+        if hasattr(p, "url_patterns"):
+            yield from routes(p.url_patterns, prefix + (f"{p.namespace}:" if p.namespace else ""))
+        else:
+            yield prefix + (p.name or str(p.pattern)), p.callback
+
+
+class DenyByDefaultTests(SimpleTestCase):
+    # Every page not listed here must require login. Adding a public page means adding it here, on purpose.
+    PUBLIC = {
+        "home", "health", "waitlist",
+        "register", "login", "check_email", "verify_email",
+        "password_reset", "password_reset_done", "password_reset_confirm", "password_reset_complete",
+        "jobs:search", "jobs:role_discover", "jobs:shortlist", "jobs:company_index", "jobs:company_detail",
+        "jobs:vacancy_detail", "jobs:salaries",
+        "disciplines:index", "disciplines:degree_detail", "disciplines:skill_detail", "disciplines:occupation_detail",
+        "free_tools:visa_runway", "free_tools:register_plain", "free_tools:occupation_index",
+        "free_tools:occupation_detail",
+        "stories:index", "stories:detail", "legal:privacy", "legal:terms",
+        "billing:sumup_webhook",
+    }
+
+    def test_login_is_required_unless_a_view_opts_out(self):
+        self.assertIn("django.contrib.auth.middleware.LoginRequiredMiddleware", settings.MIDDLEWARE)
+        public = {name for name, view in routes(get_resolver().url_patterns) if getattr(view, "login_required", True) is False}
+        self.assertEqual(public, self.PUBLIC)
 
 
 class PlatformTests(TestCase):

@@ -7,10 +7,10 @@ from django.db import models
 class Tier(models.TextChoices):
     """Tiers from the BRD. Prices live on each order, because pricing is still being tested."""
 
-    FREE = "free"
-    SINGLE_SCAN = "single_scan"
-    SCAN_CV_PACK = "scan_cv_pack"
-    ACCESS_90_DAY = "access_90_day"
+    FREE = "free", "Free"
+    SINGLE_SCAN = "single_scan", "Single Scan"
+    SCAN_CV_PACK = "scan_cv_pack", "Scan + CV Pack"
+    ACCESS_90_DAY = "access_90_day", "90-Day Access"
 
 
 class Order(models.Model):

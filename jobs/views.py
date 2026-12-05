@@ -1,18 +1,21 @@
 """Views for job search, company profiles, role discovery, and candidate dashboard."""
 from collections import Counter
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_not_required, login_required
 from django.db.models import Count, Q, Case, When, IntegerField
 from django.shortcuts import get_object_or_404, render, redirect
 from django.views.decorators.http import require_GET, require_http_methods
 from django.http import JsonResponse
 from django.conf import settings
 
+from billing.models import Application, Tier
+from jobs.models import Vacancy
 from reference.models import SocDegreeMap, SocOccupation, SocSkillMap
 from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
 from jobs.services import RoleDiscoveryService, ShortlistService, EntitlementService
 from jobs.cv_services import CVParser, JDParser, CVMatcher
 
 
+@login_not_required
 @require_GET
 def job_search(request):
     """Search sponsors with filters: query, route, band, town."""
@@ -61,6 +64,7 @@ def job_search(request):
     return render(request, "jobs/search.html", context)
 
 
+@login_not_required
 @require_GET
 def role_discover(request):
     """Role discovery: degree + skills → 3–5 role families with SOC codes + reasoning."""
@@ -80,6 +84,7 @@ def role_discover(request):
     return render(request, "jobs/role_discover.html", context)
 
 
+@login_not_required
 @require_GET
 def shortlist(request):
     """Shortlist: ranked sponsors filtered by selected role families + location + band."""
@@ -133,15 +138,11 @@ def shortlist(request):
 def dashboard(request):
     """Candidate dashboard: applications pipeline, saved roles, profile completion."""
     from accounts.models import Profile
-    from billing.models import Application
-    from jobs.services import EntitlementService
 
     profile = request.user.profile
     is_full_time = profile.mode == Profile.Mode.FULL_TIME
 
-    # Check entitlement for CV Pack
-    user_tier = getattr(request.user, 'entitlement', None)
-    tier = user_tier.tier if user_tier else "free"
+    tier = EntitlementService.tier_for(request.user)
     can_access_cv = EntitlementService.can_access(tier, "cv_pack")
 
     # Get user's applications
@@ -166,10 +167,7 @@ def dashboard(request):
         "applications": applications,
         "profile_completion": profile_completion,
         "user": request.user,
-        "can_access_cv": EntitlementService.can_access(
-            getattr(request.user, 'entitlement', None).tier if getattr(request.user, 'entitlement', None) else "free",
-            "cv_pack"
-        ),
+        "can_access_cv": can_access_cv,
         "current_tier": tier,
     }
     return render(request, "jobs/dashboard.html", context)
@@ -179,16 +177,13 @@ def dashboard(request):
 @require_http_methods(["GET", "POST"])
 def cv_pack(request):
     """CV Pack: upload CV + JD → match score, missing skills, tailored draft."""
-    from jobs.services import EntitlementService
-    from jobs.cv_services import CVParser, JDParser, CVMatcher
-
-    # Check entitlement
-    user_tier = getattr(request.user, 'entitlement', None)
-    tier = user_tier.tier if user_tier else "free"
+    tier = EntitlementService.tier_for(request.user)
     if not EntitlementService.can_access(tier, "cv_pack"):
         return render(request, "jobs/cv_pack.html", {
-            "error": "This feature requires Scan + CV Pack or 90-Day Access tier.",
-            "upgrade_url": "/billing/upgrade/",  # TODO: implement upgrade flow
+            "offers": [
+                {"tier": t, "label": t.label, "price": f"£{EntitlementService.get_price(t) / 100:.2f}"}
+                for t in (Tier.SCAN_CV_PACK, Tier.ACCESS_90_DAY)
+            ],
         })
 
     if request.method == "POST":
@@ -222,6 +217,7 @@ def cv_pack(request):
     return render(request, "jobs/cv_pack.html")
 
 
+@login_not_required
 @require_GET
 def company_detail(request, company_number):
     """Company profile with all sponsor routes and match details."""
@@ -250,6 +246,7 @@ def company_detail(request, company_number):
     return render(request, "jobs/company_detail.html", context)
 
 
+@login_not_required
 @require_GET
 def salary_index(request):
     """Salary bands by occupation (SOC code) - placeholder for now."""
@@ -264,6 +261,7 @@ def salary_index(request):
     return render(request, "jobs/salaries.html", context)
 
 
+@login_not_required
 @require_GET
 def company_index(request):
     """List of all companies with sponsor matches, paginated."""
@@ -305,6 +303,7 @@ def company_index(request):
     return render(request, "jobs/company_index.html", context)
 
 
+@login_not_required
 @require_GET
 def vacancy_detail(request, pk: int):
     """Vacancy detail page."""

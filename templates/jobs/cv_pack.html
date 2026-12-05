@@ -12,6 +12,17 @@
       <p class="eyebrow">CV Pack</p>
       <h1 class="t-display">Upload your CV and a job description.</h1>
       <p class="t-lead hero-lead">We extract your skills, match them against the job description, and give you a match score, missing skills, and a tailored CV draft.</p>
+      {% if offers %}
+      <p class="t-list-copy">CV Pack comes with these tiers. You pay on SumUp's secure page.</p>
+      <div class="hero-actions">
+        {% for offer in offers %}
+        <form method="post" action="{% url 'billing:checkout_start' offer.tier %}">
+          {% csrf_token %}
+          <button type="submit" class="pill {% if forloop.first %}pill--primary{% else %}pill--secondary{% endif %}">{{ offer.label }}, {{ offer.price }}</button>
+        </form>
+        {% endfor %}
+      </div>
+      {% else %}
       <form method="post" action="{% url 'jobs:cv_pack' %}" enctype="multipart/form-data" class="hero-form">
         {% csrf_token %}
         <div class="search-form__row">
@@ -26,6 +37,7 @@
           <button type="submit" class="pill pill--primary">Analyze & generate</button>
         </div>
       </form>
+      {% endif %}
       <p class="t-list-copy hero-note">Your CV is processed in-memory and never stored. The tailored draft is for your review only — we never submit on your behalf.</p>
     </div>
   </div>

@@ -1,6 +1,7 @@
 """Views for browsing by discipline: degree subjects, skills, and occupations."""
 from collections import defaultdict
 
+from django.contrib.auth.decorators import login_not_required
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
@@ -8,6 +9,7 @@ from django.views.decorators.http import require_GET
 from reference.models import SocDegreeMap, SocOccupation, SocSkillMap
 
 
+@login_not_required
 @require_GET
 def discipline_index(request):
     """Index page: all degree subjects and skills as entry points."""
@@ -28,6 +30,7 @@ def discipline_index(request):
     return render(request, "disciplines/index.html", context)
 
 
+@login_not_required
 @require_GET
 def degree_detail(request, slug):
     """Degree subject detail: occupations mapped to this degree."""
@@ -61,6 +64,7 @@ def degree_detail(request, slug):
     return render(request, "disciplines/degree_detail.html", context)
 
 
+@login_not_required
 @require_GET
 def skill_detail(request, slug):
     """Skill detail: occupations mapped to this skill."""
@@ -92,6 +96,7 @@ def skill_detail(request, slug):
     return render(request, "disciplines/skill_detail.html", context)
 
 
+@login_not_required
 @require_GET
 def occupation_detail(request, code):
     """Occupation detail: degree maps and skill maps for this SOC code."""

@@ -5,7 +5,7 @@ Free tools for traffic and lead generation:
 """
 import json
 from datetime import date, timedelta
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_not_required, login_required
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
@@ -15,6 +15,7 @@ from sponsors.models import Sponsor
 from sponsors.stats import index_facts
 
 
+@login_not_required
 @require_GET
 def visa_runway_planner(request):
     """Visa Runway Planner: calculate how long a visa holder can stay/work."""
@@ -85,6 +86,7 @@ def visa_runway_planner(request):
     })
 
 
+@login_not_required
 @require_GET
 def plain_register_page(request, soc_code=None):
     """Plain-word register pages for SEO - one page per SOC occupation."""
@@ -131,6 +133,7 @@ def plain_register_page(request, soc_code=None):
     })
 
 
+@login_not_required
 @require_GET
 def sponsor_register_plain(request):
     """Plain-word register page for SEO - explains the register in plain English."""

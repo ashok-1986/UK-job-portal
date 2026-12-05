@@ -55,6 +55,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # Deny by default: a page is public only if its view says @login_not_required.
+    "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "config.middleware.permissions_policy",
@@ -172,7 +174,6 @@ REPORTS_DIR = BASE_DIR / "reports"
 # SumUp (merchant of record)
 SUMUP_API_KEY = env("SUMUP_API_KEY", "")
 SUMUP_MERCHANT_CODE = env("SUMUP_MERCHANT_CODE", "")
-SUMUP_WEBHOOK_SECRET = env("SUMUP_WEBHOOK_SECRET", "")
 
 LANGUAGE_CODE = "en-gb"
 TIME_ZONE = "Europe/London"

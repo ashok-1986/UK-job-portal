@@ -1,4 +1,5 @@
 """Views for stories, notes and editorial content."""
+from django.contrib.auth.decorators import login_not_required
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
@@ -43,6 +44,7 @@ INDEX_CARD = {
 }
 
 
+@login_not_required
 @require_GET
 def stories_index(request):
     """The collection index — all notes, with the index card as the final item."""
@@ -50,6 +52,7 @@ def stories_index(request):
     return render(request, "stories/index.html", context)
 
 
+@login_not_required
 @require_GET
 def story_detail(request, slug):
     """Individual story page."""
