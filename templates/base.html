@@ -6,23 +6,22 @@
   <title>{% block title %}UK Sponsorship Portal{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <script type="module" src="{% static 'js/motion.js' %}"></script>
 </head>
 <body>
-  <header class="masthead">
-    <a class="wordmark" href="{% url 'home' %}">UK Sponsorship Portal</a>
-    <nav class="masthead-nav" aria-label="Account">
-      {% if user.is_authenticated %}
-      <a class="pill pill--secondary" href="{% url 'account' %}">Account</a>
-      <form method="post" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button class="pill pill--primary" type="submit">Log out</button>
-      </form>
-      {% else %}
-      <a class="pill pill--secondary" href="{% url 'login' %}">Log in</a>
-      <a class="pill pill--primary" href="{% url 'register' %}">Create account</a>
-      {% endif %}
-    </nav>
+  <header class="masthead-bar">
+    <div class="masthead">
+      <a class="wordmark" href="{% url 'home' %}">UK Sponsorship Portal</a>
+      <nav class="masthead-nav" aria-label="Account">{% include "partials/account_links.html" %}</nav>
+      <button class="pill pill--secondary masthead-menu" type="button" popovertarget="account-sheet">Menu</button>
+    </div>
   </header>
+  {# A native popover, so the menu works without JavaScript; static/js/motion.js adds the drag and springs. #}
+  <div id="account-sheet" class="sheet" popover role="dialog" aria-label="Account">
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <nav class="sheet-nav">{% include "partials/account_links.html" %}</nav>
+  </div>
+  <div class="sheet-scrim" hidden></div>
   <main>{% block content %}{% endblock %}</main>
   <footer class="footer">
     <p class="wordmark">UK Sponsorship Portal</p>

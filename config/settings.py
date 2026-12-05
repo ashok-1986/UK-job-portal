@@ -124,6 +124,7 @@ X_FRAME_OPTIONS = "DENY"
 # No JavaScript anywhere, so scripts are blocked outright.
 SECURE_CSP = {
     "default-src": [CSP.NONE],
+    "script-src": [CSP.SELF],  # our own files only: no inline scripts, no third-party hosts
     "style-src": [CSP.SELF],
     "font-src": [CSP.SELF],
     "img-src": [CSP.SELF],

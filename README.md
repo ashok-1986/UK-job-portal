@@ -7,7 +7,16 @@ This repo is the Pre-MVP foundation: data jobs, schema, auth and design tokens. 
 
 ## Stack
 
-Python 3.13, Django 6.1, PostgreSQL 17 (in Docker), uv, Docker Compose, GitHub Actions. The pages are server-rendered with no JavaScript, so the CSP allows no scripts at all.
+Python 3.13, Django 6.1, PostgreSQL 17 (in Docker), uv, Docker Compose, GitHub Actions. Pages are server-rendered and work without JavaScript. One small module, `static/js/motion.js` (no dependencies, no build step), adds the motion; the CSP allows scripts only from this site, never inline.
+
+## Motion
+
+Built to Apple's fluid-interface rules (WWDC 2018 "Designing Fluid Interfaces"). On phones the account links live in a bottom sheet: a native popover, so it opens without JavaScript, enhanced by `motion.js`.
+
+- Springs use Apple's two parameters, damping ratio and response, solved exactly so the motion is the same at any frame rate. Damping 1.0 (no overshoot) by default; 0.8 only after a flick, when the gesture carried momentum.
+- The sheet follows the finger 1:1 after a 10px tap slop, resists when pulled past the top (rubber-band), and on release projects the flick's momentum to choose open or closed, handing the finger's velocity to the spring.
+- Every animation starts from the on-screen value, so the sheet can be grabbed or reversed mid-flight without a jump.
+- With reduced motion on, the same gestures cross-fade instead of sliding. The masthead is a frosted, sticky bar; with reduced transparency or high contrast it turns solid.
 
 ## Run it locally
 
@@ -19,6 +28,7 @@ docker compose up -d db                   # Postgres on 127.0.0.1:5432
 uv sync
 uv run --env-file .env manage.py migrate
 uv run --env-file .env manage.py test
+node --test "tests/js/*.test.mjs"          # motion maths; needs Node 22 or later
 uv run --env-file .env manage.py runserver
 ```
 
@@ -57,7 +67,7 @@ All settings come from environment variables; see `.env.example`. `APP_ENV` is `
 - Login and sign-up never reveal whether an account exists: one error for a wrong email or password, and the same response for a new or a taken email at sign-up and reset.
 - Rate limits in Postgres: login 5 per 15 minutes per email and 20 per 15 minutes per IP; sign-up and reset 5 per hour per IP.
 - Deny by default (`LoginRequiredMiddleware`), CSRF on every form, sessions rotated at login with a 30-minute idle timeout, `__Host-` cookies in prod.
-- Headers on every response: strict CSP (`default-src 'none'`), HSTS in prod, `X-Frame-Options: DENY`, nosniff, Referrer-Policy, COOP and Permissions-Policy.
+- Headers on every response: strict CSP (`default-src 'none'`, scripts and styles from this site only, nothing inline), HSTS in prod, `X-Frame-Options: DENY`, nosniff, Referrer-Policy, COOP and Permissions-Policy.
 - Parameterised queries only: the ORM everywhere, and bound parameters in the few raw SQL statements (rate-limit upsert, Companies House matching).
 - The audit log records security events without emails or passwords.
 
@@ -73,8 +83,9 @@ CI (`.github/workflows/ci.yml`) runs the tests, `makemigrations --check`, `check
 | `reference/` | SOC mapping tables and loader, legal copy reader |
 | `billing/` | Orders and entitlements (schema only) |
 | `content/legal_copy.toml` | Every legal line and disclaimer, in one file |
-| `static/` | Design tokens, components, self-hosted fonts (Inter and Geist Mono, SIL OFL) |
+| `static/` | Design tokens, components, `js/motion.js`, self-hosted fonts (Inter and Geist Mono, SIL OFL) |
 | `templates/` | Page templates and plain-text emails |
+| `tests/js/` | Node tests for the motion maths |
 
 Tests use fake data only (`@example.test` addresses, made-up organisations). No real student data is stored anywhere.
  8d170ad (Add README with run steps and the list of what is still blocked)

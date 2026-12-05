@@ -33,6 +33,11 @@ jobs:
         run: uv run manage.py makemigrations --check --dry-run
       - name: Tests
         run: uv run manage.py test --noinput
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: JavaScript tests
+        run: node --test "tests/js/*.test.mjs"
       - name: Production settings pass Django's deploy checks
         env:
           APP_ENV: prod

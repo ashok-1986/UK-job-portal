@@ -36,10 +36,29 @@ a { color: inherit; }
   gap: var(--space-16) var(--space-24);
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: var(--space-28) var(--page-pad);
+  padding: var(--space-12) var(--page-pad);
 }
 .masthead-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
 .masthead-nav form { margin: 0; }
+
+/* Frosted bar: a translucent material the page scrolls under, instead of an opaque strip */
+.masthead-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgb(255 255 255 / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+/* Scroll edge: a soft fade where content meets the bar, not a hard divider */
+.masthead-bar::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: var(--space-16);
+  background: linear-gradient(rgb(255 255 255 / 0.72), rgb(255 255 255 / 0));
+  pointer-events: none;
+}
 
 .wordmark {
   margin: 0;
@@ -72,6 +91,49 @@ a.wordmark:hover { color: var(--color-wine); }
 .pill--primary:hover { background: var(--color-wine); }
 .pill--secondary { background: var(--color-mist); color: var(--color-ink); }
 .pill--secondary:hover { background: var(--color-marker); }
+
+/* Phones get a Menu button and a bottom sheet; wider screens keep the pills in the masthead.
+   Browsers without native popovers keep the pills everywhere. */
+.masthead-menu { display: none; }
+@supports selector(:popover-open) {
+  @media (max-width: 767.98px) {
+    .masthead-nav { display: none; }
+    .masthead-menu { display: inline-flex; }
+  }
+}
+
+/* Bottom sheet (motion in static/js/motion.js) */
+.sheet {
+  --sheet-overscroll: 80px; /* hidden below the screen so pulling up never shows a gap; OVERSCROLL in motion.js */
+  inset: auto 0 calc(-1 * var(--sheet-overscroll));
+  width: auto;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  padding: var(--space-12) var(--page-pad) calc(var(--space-32) + var(--sheet-overscroll) + env(safe-area-inset-bottom, 0px));
+  border: 0;
+  border-radius: var(--radius-media) var(--radius-media) 0 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  box-shadow: 0 -8px 40px rgb(18 18 18 / 0.16);
+  touch-action: none; /* vertical drags move the sheet, not the page */
+  -webkit-user-select: none;
+  user-select: none;
+  will-change: transform;
+}
+.sheet::backdrop { background: rgb(18 18 18 / 0.4); }
+.sheet[data-motion]::backdrop { background: transparent; } /* motion.js draws a scrim that follows the drag */
+.sheet-grabber {
+  width: 36px;
+  height: 5px;
+  margin: 0 auto var(--space-20);
+  border-radius: var(--radius-pill);
+  background: rgb(18 18 18 / 0.2);
+}
+.sheet-nav { display: flex; flex-direction: column; gap: var(--space-12); }
+.sheet-nav form { margin: 0; }
+.sheet-nav .pill { width: 100%; }
+.sheet-scrim { position: fixed; inset: 0; z-index: 20; background: rgb(18 18 18 / 0.4); opacity: 0; }
 
 /* Square eyebrow */
 .eyebrow {
@@ -186,7 +248,14 @@ main {
 .footer-note { max-width: 640px; color: var(--color-copy); }
 
 @media (min-width: 768px) {
+  .masthead { padding-block: var(--space-28); }
+  .sheet, .sheet-scrim { display: none; }
   main { padding-top: var(--space-120); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .masthead-bar { background: var(--color-canvas); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .masthead-bar::after { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -195,6 +264,8 @@ main {
 }
 
 @media (prefers-contrast: more) {
+  .masthead-bar { background: var(--color-canvas); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 1px solid var(--color-ink); }
+  .masthead-bar::after { display: none; }
   .pill--secondary { border-color: var(--color-ink); }
   .form fieldset div div label { box-shadow: inset 0 0 0 1px var(--color-ink); }
   .hero-lead, .hero-note, .footer-note, .form .helptext { color: var(--color-ink); }
