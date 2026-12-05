@@ -1,26 +1,27 @@
 # What is still blocked
 
-State on 5 Dec 2026, after the Pre-MVP foundation (plan items 2 to 7). Each line names what it waits on.
+State on 6 Dec 2026. Each line names what it waits on.
 
 ## Waiting on the adviser
 
-- **Target roles of the 10 students already served.** This is the only input the Phase 0 gate needs: run the index against those 10 students and check it reproduces the adviser's hand-made shortlists. Until it arrives, `data/soc/*.csv` ship with headers only, and role discovery is not built.
+- **Target roles of the 10 students already served.** This is the only input the Phase 0 gate needs: run the index against those 10 students and check it reproduces the adviser's hand-made shortlists. Role discovery was built before this arrived, on editorial degree and skill mappings that nobody has reviewed (see `data/soc/README.md`).
+- **182 SOC mappings set aside for review.** They were written for SOC 2010 groups that SOC 2020 split or renamed. They are in `data/soc/review/`.
 - **The personality or aptitude test link.** It decides whether the add-on slot is filled or dropped. The site does not use the word "psychometric" anywhere, and a test guards that.
 
 ## Waiting on a founder decision
 
+- **The adviser's name in git history.** It was removed from every file on 6 Dec, but older commits and the message of commit `cae1a2f` still contain it, and the GitHub repo is public. Removing it needs a history rewrite and force-push, or making the repo private.
 - **Product name and domain.** The wordmark is plain text until then. The domain also decides HSTS preload, which is hard to undo, so it is off (`security.W021` is silenced with a comment).
-- **Hosting, region and the weekly scheduler.** The worker is a CLI command; the README gives the cron line.
+- **Hosting, region and the weekly scheduler.** The privacy policy says the country will be named before launch. The reverse proxy must also cap request size: Django only checks a CV's size after the upload has arrived.
 - **Email provider.** Prod reads SMTP settings from env vars; dev prints emails to the console.
-- **Payment and the merchant of record.** `orders` and `entitlements` exist as schema only.
-- **Part-time data source.** Part-time sign-ups are kept as profiles and land on the waitlist page.
+- **Merchant of record.** SumUp checkout is built (`billing/views.py`), but `PRD.md` still lists Paddle or Lemon Squeezy, and no sandbox payment has been made.
+- **Part-time data source.** Part-time mode uses an editorial list of SOC codes in `jobs/services.py`, not a data source.
 
 ## Waiting on outside review
 
-- **Solicitor review of `content/legal_copy.toml`.** It is marked `status = "draft"`.
-- **Privacy policy and audit-log retention period.** The audit log holds no emails or passwords, but nothing deletes old rows yet.
+- **Solicitor review of `content/legal_copy.toml` and `templates/legal/privacy.html`.** The legal copy is marked `status = "draft"`. The privacy policy was corrected on 6 Dec to match what the code does, and still needs a solicitor.
+- **Audit-log retention period.** The audit log holds no emails or passwords, but nothing deletes old rows yet.
 
 ## Open questions
 
-- **Is there a PRD?** None was in the folder, so the security rules came from the session brief. If one exists, it needs reconciling with `PLAN.md`.
-- **CI is unproven.** `.github/workflows/ci.yml` runs only once the repo is pushed to GitHub. No remote has been created.
+- **`PRD.md` and `PLAN.md` disagree on scope.** The PRD added payments, CV Pack and part-time mode, which the first build brief excluded. `PLAN.md` has not been reconciled with it.
