@@ -4,7 +4,7 @@ Core business logic for role discovery, shortlist ranking, and candidate service
 from collections import Counter
 from dataclasses import dataclass
 from typing import List, Optional, Tuple
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Case, When, IntegerField
 
 from reference.models import SocDegreeMap, SocOccupation, SocSkillMap
 from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
@@ -81,7 +81,7 @@ class RoleDiscoveryService:
         # Score by skills
         if skills:
             skill_list = [s.strip() for s in skills.split(",") if s.strip()]
-            for skill in skills:
+            for skill in skill_list:
                 skill_maps = SocSkillMap.objects.filter(
                     skill__icontains=skill
                 ).select_related("soc")
@@ -89,7 +89,7 @@ class RoleDiscoveryService:
                     soc_scores[sm.soc_id] += self.SKILL_WEIGHT
 
         # Get top SOC codes
-        top_soc_ids = [soc_id for soc_id, _ in soc_candidates.most_common(self.MAX_ROLES)]
+        top_soc_ids = [soc_id for soc_id, _ in soc_scores.most_common(self.MAX_ROLES)]
 
         role_families = []
         for soc_id in top_soc_ids:
@@ -179,7 +179,6 @@ class ShortlistService:
             sponsors = sponsors.filter(ch_match__band=band)
 
         # Annotate with match quality score for ranking
-        from django.db.models import Case, When, IntegerField
         sponsors = sponsors.annotate(
             match_quality=Case(
                 When(ch_match__band="clean", then=3),
