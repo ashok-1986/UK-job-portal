@@ -101,15 +101,36 @@ def salary_index(request):
 @require_GET
 def company_index(request):
     """List of all companies with sponsor matches, paginated."""
-    companies = CHCompany.objects.annotate(
-        match_count=Count("companieshousematch"),
-        clean_count=Count("companieshousematch", filter=Q(companieshousematch__band="clean")),
+    # Aggregate match counts per company_number from CompaniesHouseMatch
+    from django.db.models import Count, Q
+    match_aggregates = CompaniesHouseMatch.objects.exclude(
+        company_number=""
+    ).values("company_number").annotate(
+        match_count=Count("id"),
+        clean_count=Count("id", filter=Q(band="clean")),
     ).filter(match_count__gt=0).order_by("-match_count")
+
+    # Get company details for the aggregated company_numbers
+    company_numbers = [m["company_number"] for m in match_aggregates]
+    companies = CHCompany.objects.filter(company_number__in=company_numbers)
+
+    # Build a lookup dict for match counts
+    match_lookup = {m["company_number"]: m for m in match_aggregates}
 
     # Filter by query
     query = request.GET.get("q", "").strip()
     if query:
         companies = companies.filter(name__icontains=query)
+
+    # Attach match counts to company objects for template
+    for company in companies:
+        m = match_lookup.get(company.company_number)
+        if m:
+            company.match_count = m["match_count"]
+            company.clean_count = m["clean_count"]
+        else:
+            company.match_count = 0
+            company.clean_count = 0
 
     context = {
         "companies": companies[:100],  # paginate later
