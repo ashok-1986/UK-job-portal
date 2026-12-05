@@ -1,12 +1,15 @@
 """Views for job search, company profiles, role discovery, and candidate dashboard."""
 from collections import Counter
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Case, When, IntegerField
 from django.shortcuts import get_object_or_404, render, redirect
 from django.views.decorators.http import require_GET, require_http_methods
+from django.http import JsonResponse
+from django.conf import settings
 
 from reference.models import SocDegreeMap, SocOccupation, SocSkillMap
 from sponsors.models import CHCompany, CompaniesHouseMatch, Sponsor
+from jobs.services import RoleDiscoveryService, ShortlistService, EntitlementService
 
 
 @require_GET
@@ -63,49 +66,8 @@ def role_discover(request):
     degree = request.GET.get("degree", "").strip()
     skills = request.GET.get("skills", "").strip()
 
-    role_families = []
-    if degree or skills:
-        soc_candidates = Counter()
-
-        if degree:
-            degree_maps = SocDegreeMap.objects.filter(
-                degree_subject__icontains=degree
-            ).select_related("soc")
-            for dm in degree_maps:
-                soc_candidates[dm.soc_id] += 2
-
-        if skills:
-            skill_list = [s.strip() for s in skills.split(",") if s.strip()]
-            skill_maps = SocSkillMap.objects.filter(
-                skill__icontains=skills
-            ).select_related("soc")
-            for sm in skill_maps:
-                soc_candidates[sm.soc_id] += 1
-
-        # Get top 5 SOC codes by score
-        top_soc_ids = [soc_id for soc_id, _ in soc_candidates.most_common(5)]
-
-        role_families = []
-        for soc_id in top_soc_ids:
-            try:
-                occ = SocOccupation.objects.get(code=soc_id)
-                # Get degree reasons
-                degree_reasons = list(SocDegreeMap.objects.filter(
-                    soc_id=soc_id
-                ).values_list("degree_subject", "reason")[:3])
-                # Get skill reasons
-                skill_reasons = list(SocSkillMap.objects.filter(
-                    soc_id=soc_id
-                ).values_list("skill", "reason")[:3])
-
-                role_families.append({
-                    "code": occ.code,
-                    "title": occ.title,
-                    "degree_reasons": degree_reasons,
-                    "skill_reasons": skill_reasons,
-                })
-            except SocOccupation.DoesNotExist:
-                pass
+    service = RoleDiscoveryService()
+    role_families = service.discover(degree=degree, skills=skills)
 
     context = {
         "degree": degree,
@@ -130,42 +92,16 @@ def shortlist(request):
     location = request.GET.get("location", "").strip()
     band = request.GET.get("band", "").strip()
 
-    # Get SOC codes for selected roles
-    soc_codes = []
-    if role_codes:
-        occupations = SocOccupation.objects.filter(code__in=role_codes).values_list("code", flat=True)
-        soc_codes = list(occupations)
-
-    # Base queryset: sponsors with match data, active version
-    sponsors = Sponsor.objects.select_related("ch_match").filter(
-        ingest__status="active"
+    service = ShortlistService()
+    shortlist_items = service.build_shortlist(
+        role_codes=role_codes,
+        location=location,
+        band=band,
+        limit=50,
     )
 
-    # Filter by role: sponsors whose route matches selected SOC codes
-    if soc_codes:
-        # This is a simplified approach - in production you'd map routes to SOC codes
-        # For now, we'll filter by route containing keywords from role titles
-        from django.db.models import Q
-        role_titles = SocOccupation.objects.filter(code__in=soc_codes).values_list("title", flat=True)
-        q_objects = Q()
-        for title in role_titles:
-            keywords = title.lower().split()
-            for kw in keywords:
-                if len(kw) > 2:
-                    q_objects |= Q(route__icontains=kw)
-        sponsors = sponsors.filter(q_objects)
-
-    # Location filter
-    location = request.GET.get("location", "").strip()
-    if location:
-        sponsors = sponsors.filter(
-            Q(town__icontains=location) | Q(county__icontains=location)
-        )
-
-    # Band filter
-    band = request.GET.get("band", "").strip()
-    if band:
-        sponsors = sponsors.filter(ch_match__band=band)
+    # Get role families for display
+    selected_roles = list(SocOccupation.objects.filter(code__in=role_codes)) if role_codes else []
 
     # Facets for filter UI
     routes = Sponsor.objects.filter(ingest__status="active").values_list(
@@ -176,13 +112,10 @@ def shortlist(request):
         town=""
     ).values_list("town", flat=True).distinct().order_by("town")[:100]
 
-    # Get role families for display
-    selected_roles = SocOccupation.objects.filter(code__in=role_codes) if role_codes else []
-
     context = {
-        "results": sponsors[:50],
-        "total": sponsors.count(),
-        "selected_roles": list(SocOccupation.objects.filter(code__in=role_codes)),
+        "shortlist_items": shortlist_items,
+        "total": len(shortlist_items),
+        "selected_roles": list(SocOccupation.objects.filter(code__in=role_codes)) if role_codes else [],
         "selected_location": location,
         "selected_band": band,
         "routes": [r for r in Sponsor.objects.filter(ingest__status="active").values_list("route", flat=True).distinct() if r],
@@ -198,9 +131,15 @@ def dashboard(request):
     """Candidate dashboard: applications pipeline, saved roles, profile completion."""
     from accounts.models import Profile
     from django.db.models import Count
+    from jobs.services import EntitlementService
 
     profile = request.user.profile
     is_full_time = profile.mode == Profile.Mode.FULL_TIME
+
+    # Check entitlement for CV Pack
+    user_tier = getattr(request.user, 'entitlement', None)
+    tier = user_tier.tier if user_tier else "free"
+    can_access_cv = EntitlementService.can_access(tier, "cv_pack")
 
     # Get user's applications (would need an Application model in production)
     # For now, show placeholder data
@@ -222,6 +161,8 @@ def dashboard(request):
         "saved_roles": saved_roles,
         "profile_completion": profile_completion,
         "user": request.user,
+        "can_access_cv": can_access_cv,
+        "current_tier": tier,
     }
     return render(request, "jobs/dashboard.html", context)
 
@@ -230,6 +171,17 @@ def dashboard(request):
 @require_http_methods(["GET", "POST"])
 def cv_pack(request):
     """CV Pack: upload CV + JD → match score, missing skills, tailored draft."""
+    from jobs.services import EntitlementService
+
+    # Check entitlement
+    user_tier = getattr(request.user, 'entitlement', None)
+    tier = user_tier.tier if user_tier else "free"
+    if not EntitlementService.can_access(tier, "cv_pack"):
+        return render(request, "jobs/cv_pack.html", {
+            "error": "This feature requires Scan + CV Pack or 90-Day Access tier.",
+            "upgrade_url": "/billing/upgrade/",  # TODO: implement upgrade flow
+        })
+
     if request.method == "POST":
         cv_file = request.FILES.get("cv_file")
         job_description = request.POST.get("job_description", "").strip()

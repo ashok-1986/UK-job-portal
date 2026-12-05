@@ -97,7 +97,7 @@
 </section>
 {% endif %}
 
-{% if total > 0 or selected_roles %}
+{% if shortlist_items or selected_roles %}
 <section class="chapter">
   <div class="container">
     <div class="section-head">
@@ -110,39 +110,30 @@
     </div>
 
     <ul class="results-list">
-      {% for sponsor in results %}
+      {% for item in shortlist_items %}
       <li class="result-item">
         <div class="result-item__main">
-          <h3 class="result-item__name">{{ sponsor.organisation_name }}</h3>
+          <h3 class="result-item__name">{{ item.organisation_name }}</h3>
           <div class="result-item__meta">
-            <span class="result-item__route t-eyebrow">{{ sponsor.route }}</span>
-            {% if sponsor.town %}
-            <span class="result-item__town t-eyebrow">{{ sponsor.town }}</span>
+            <span class="result-item__route t-eyebrow">{{ item.route }}</span>
+            {% if item.town %}
+            <span class="result-item__town t-eyebrow">{{ item.town }}</span>
             {% endif %}
-            {% if sponsor.county %}
-            <span class="result-item__county t-eyebrow">{{ sponsor.county }}</span>
+            {% if item.county %}
+            <span class="result-item__county t-eyebrow">{{ item.county }}</span>
             {% endif %}
           </div>
         </div>
-        {% with match=sponsor.ch_match %}
-        {% if match %}
         <div class="result-item__band">
-          <span class="band-badge band-badge--{{ match.band }} t-eyebrow">{{ match.band|title }}</span>
-          {% if match.company_number %}
-          <a href="{% url 'jobs:company_detail' match.company_number %}" class="result-item__company t-body">
-            {{ match.company_name }}
+          <span class="band-badge band-badge--{{ item.match_band }} t-eyebrow">{{ item.match_band|title }}</span>
+          {% if item.company_number %}
+          <a href="{% url 'jobs:company_detail' item.company_number %}" class="result-item__company t-body">
+            {{ item.company_name }}
           </a>
           {% else %}
           <span class="result-item__company t-body">No Companies House match</span>
           {% endif %}
         </div>
-        {% else %}
-        <div class="result-item__band">
-          <span class="band-badge band-badge--unmatched t-eyebrow">Unmatched</span>
-          <span class="result-item__company t-body">No Companies House match</span>
-        </div>
-        {% endif %}
-        {% endwith %}
       </li>
       {% empty %}
       <li class="result-item result-item--empty">
