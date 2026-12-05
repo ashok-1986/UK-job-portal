@@ -1,4 +1,9 @@
 {% extends "base.html" %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
 {% block content %}
 
 {% if company %}
@@ -38,6 +43,10 @@
      data-sweep="true"
      data-speed="0.8">
   <canvas class="tech-text-canvas"></canvas>
+</div>
+
+<div class="media-inset">
+  <img src="{% static 'images/hero-companies.svg' %}" alt="" loading="lazy" decoding="async">
 </div>
 
 {% else %}

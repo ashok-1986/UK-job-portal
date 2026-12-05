@@ -12,6 +12,8 @@ STORIES = [
         "meta": "2026-12-04",
         "title": "What the register actually says",
         "copy": "A short explanation of the columns and what they do not mean.",
+        "thumb": "/static/images/thumb-register.svg",
+        "thumb_alt": "Register columns and what they mean",
     },
     {
         "url": "/stories/how-the-names-were-matched/",
@@ -19,6 +21,8 @@ STORIES = [
         "meta": "2026-12-05",
         "title": "How the names were matched",
         "copy": "The bands, the thresholds and what a questionable match means.",
+        "thumb": "/static/images/thumb-matching.svg",
+        "thumb_alt": "Name matching process and thresholds",
     },
     {
         "url": "/stories/why-a-licence-is-not-a-job-offer/",
@@ -26,6 +30,8 @@ STORIES = [
         "meta": "2026-12-06",
         "title": "Why a licence is not a job offer",
         "copy": "The legal difference between holding a licence and making an offer of sponsorship.",
+        "thumb": "/static/images/thumb-licence.svg",
+        "thumb_alt": "Licence vs job offer distinction",
     },
 ]
 
