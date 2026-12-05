@@ -82,6 +82,11 @@ class PlatformTests(TestCase):
         response = self.client.get(reverse("jobs:search"))
         self.assertContains(response, f'href="{reverse("jobs:search")}" aria-current="page"')
 
+    def test_footer_links_the_free_tools(self):
+        footer = self.client.get("/").content.decode().split('class="footer-links"', 1)[1]
+        for name in ("free_tools:register_plain", "free_tools:visa_runway"):
+            self.assertIn(f'href="{reverse(name)}"', footer, name)
+
     def test_phone_menu_carries_the_section_links(self):
         sheet = self.client.get("/").content.decode().split('id="account-sheet"', 1)[1].split("</nav>", 1)[0]
         for name in ("jobs:role_discover", "jobs:search", "jobs:company_index", "jobs:salaries", "disciplines:index", "stories:index"):
