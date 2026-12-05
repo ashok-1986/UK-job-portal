@@ -48,49 +48,33 @@ class RoleDiscoveryService:
     SKILL_WEIGHT = 1.0
     MAX_ROLES = 5
 
-    # Part-time friendly SOC codes (retail, hospitality, care, etc.)
+    # Part-time friendly SOC 2020 codes (retail, hospitality, care, etc.). Editorial list, not from a source:
+    # entries were re-coded to official SOC 2020 codes by title on 2026-12-06; see data/soc/README.md.
     PART_TIME_FRIENDLY_SOCS = {
-        "9211",  # Elementary administration occupations
-        "9219",  # Elementary administration occupations n.e.c.
+        "6112",  # Teaching assistants
+        "6113",  # Educational support assistants
+        "6117",  # Playworkers
+        "6131",  # Nursing auxiliaries and assistants
+        "6132",  # Ambulance staff (excluding paramedics)
+        "6133",  # Dental nurses
+        "6211",  # Sports and leisure assistants
+        "6212",  # Travel agents
+        "6213",  # Air travel assistants
+        "6214",  # Rail travel assistants
+        "6219",  # Leisure and travel service occupations not elsewhere classified.
+        "6221",  # Hairdressers and barbers
+        "6222",  # Beauticians and related occupations
+        "6231",  # Housekeepers and related occupations
+        "6232",  # Caretakers
+        "6240",  # Cleaning and housekeeping managers and supervisors
         "7111",  # Sales and retail assistants
         "7112",  # Retail cashiers and check-out operators
         "7113",  # Telephone salespersons
-        "7114",  # Pharmacy and other dispensing assistants
-        "7121",  # Collectors, sales representatives and agents
         "7122",  # Debt, rent and other cash collectors
         "7123",  # Roundspersons and van salespersons
         "7124",  # Market and street traders and assistants
-        "7125",  # Merchandisers and window dressers
-        "7129",  # Sales occupations n.e.c.
-        "9212",  # Elementary cleaning occupations
-        "9213",  # Elementary cleaning occupations n.e.c.
-        "9214",  # Elementary security occupations
-        "9215",  # Elementary storage occupations
-        "9216",  # Elementary construction occupations
-        "9219",  # Elementary occupations n.e.c.
-        "6111",  # Nursing auxiliaries and assistants
-        "6112",  # Ambulance staff (excluding paramedics)
-        "6113",  # Dental nurses
-        "6114",  # Healthcare assistants
-        "6121",  # Nursery nurses and assistants
-        "6122",  # Childminders and related occupations
-        "6123",  # Playworkers
-        "6124",  # Educational support assistants
-        "6125",  # Teaching assistants
-        "6129",  # Teaching and other educational professionals n.e.c.
-        "6211",  # Sports and leisure assistants
-        "6212",  # Travel agents
-        "6213",  # Tourist information clerks
-        "6214",  # Air travel assistants
-        "6215",  # Rail travel assistants
-        "6219",  # Leisure and travel service occupations n.e.c.
-        "6221",  # Hairdressers and barbers
-        "6222",  # Beauticians and related occupations
-        "6229",  # Personal service occupations n.e.c.
-        "6231",  # Housekeepers and related occupations
-        "6232",  # Caretakers
-        "6233",  # Cleaning and housekeeping managers and supervisors
-        "6240",  # Cleaning and housekeeping occupations n.e.c.
+        "9219",  # Elementary administration occupations not elsewhere classified.
+        "9229",  # Elementary cleaning occupations not elsewhere classified.
     }
 
     def __init__(self):

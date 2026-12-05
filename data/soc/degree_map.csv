@@ -1,107 +1,67 @@
 degree_subject,soc_code,reason
-Computer Science,2133,Core programming and algorithms for software development roles
-Computer Science,2132,Systems design and architecture skills for IT business analysts
+Computer Science,2134,Core programming and algorithms for software development roles
+Computer Science,2133,Systems design and architecture skills for IT business analysts
 Computer Science,2135,Security principles and cryptography for cyber security professionals
-Computer Science,2136,Statistical methods and machine learning for data science roles
-Software Engineering,2133,Full software lifecycle development for professional programming roles
-Software Engineering,2134,Front-end and back-end frameworks for web development
-Software Engineering,2132,Software architecture and design patterns for systems designers
-Data Science,2136,"Machine learning, statistics and data visualisation for data analyst roles"
-Data Science,2133,Programming skills for implementing data pipelines and models
-Data Science,2132,Analytical thinking for business intelligence and systems analysis
-Artificial Intelligence,2136,Deep learning and neural networks for advanced data science
-Artificial Intelligence,2133,AI/ML model implementation in production software systems
-Artificial Intelligence,2132,AI system architecture and ethics for IT architects
+Software Engineering,2134,Full software lifecycle development for professional programming roles
+Software Engineering,2133,Software architecture and design patterns for systems designers
+Data Science,2134,Programming skills for implementing data pipelines and models
+Data Science,2133,Analytical thinking for business intelligence and systems analysis
+Artificial Intelligence,2134,AI/ML model implementation in production software systems
+Artificial Intelligence,2133,AI system architecture and ethics for IT architects
 Cyber Security,2135,"Network security, penetration testing and incident response"
-Cyber Security,2133,Secure coding practices for software development
-Cyber Security,2132,Security architecture for enterprise IT systems
-Information Technology,2131,IT infrastructure and support for specialist roles
-Information Technology,3121,User support and troubleshooting for IT helpdesk
-Information Technology,3122,Network configuration and maintenance for IT technicians
+Cyber Security,2134,Secure coding practices for software development
+Cyber Security,2133,Security architecture for enterprise IT systems
+Information Technology,3132,User support and troubleshooting for IT helpdesk
 Electrical Engineering,2123,Power systems and circuit design for electrical engineer roles
 Electrical Engineering,2124,Embedded systems and signal processing for electronics engineers
-Electrical Engineering,2126,Control systems for production and process engineering
+Electrical Engineering,2125,Control systems for production and process engineering
 Mechanical Engineering,2122,Mechanical design and thermodynamics for mechanical engineers
-Mechanical Engineering,2126,Manufacturing processes for production engineering
-Mechanical Engineering,2127,Quality systems for engineering quality control
-Civil Engineering,2121,Structural analysis and construction for engineering professionals
+Mechanical Engineering,2125,Manufacturing processes for production engineering
+Mechanical Engineering,2481,Quality systems for engineering quality control
 Civil Engineering,3114,Site engineering and surveying for civil engineering technicians
-Civil Engineering,2126,Infrastructure projects for production and process engineering
+Civil Engineering,2125,Infrastructure projects for production and process engineering
 Chemical Engineering,2111,Process chemistry and reaction engineering for chemical scientists
-Chemical Engineering,2126,Process design and optimisation for production engineering
-Chemical Engineering,2112,Biochemical processes for biochemist roles
-Biomedical Engineering,2112,Medical device design for biological scientists
-Biomedical Engineering,2119,Healthcare technology for health professionals
-Biomedical Engineering,3213,Diagnostic equipment for medical laboratory technicians
+Chemical Engineering,2125,Process design and optimisation for production engineering
 Computer Engineering,2124,Hardware design for electronics engineers
-Computer Engineering,2133,Low-level programming for software development
-Computer Engineering,3132,Embedded software for software developers
-Mathematics,2136,Statistical modelling and analysis for data science
-Mathematics,2133,Algorithmic thinking for software development
-Mathematics,2425,Quantitative analysis for actuaries and statisticians
-Statistics,2136,Statistical methods for data analysts and scientists
-Statistics,2425,Actuarial science and risk modelling
-Statistics,2133,Mathematical foundations for programming
-Physics,2113,Physical principles for physical scientist roles
+Computer Engineering,2134,Low-level programming for software development
+Mathematics,2134,Algorithmic thinking for software development
+Mathematics,2433,Quantitative analysis for actuaries and statisticians
+Statistics,2433,Actuarial science and risk modelling
+Statistics,2134,Mathematical foundations for programming
+Physics,2114,Physical principles for physical scientist roles
 Physics,2123,Applied physics for electrical engineering
-Physics,2136,Computational physics for data science
 Chemistry,2111,Analytical and synthetic chemistry for chemical scientists
-Chemistry,2112,Biochemistry for biochemist roles
-Chemistry,2126,Process chemistry for production engineering
-Biology,2112,Molecular and cellular biology for biochemists
-Biology,2115,Medical biology for medical practitioners
-Biology,2119,Life sciences for health professionals
-Medicine,2115,Clinical training for medical practitioners
-Medicine,2211,Patient care for medical practitioners
-Medicine,2231,Clinical skills for nursing roles
-Nursing,2231,Patient care and clinical practice for registered nurses
-Nursing,2232,Midwifery for midwife roles
-Nursing,3231,Clinical support for nursing auxiliaries
-Pharmacy,2118,Pharmacology and dispensing for pharmacists
-Pharmacy,3212,Medication management for pharmacy technicians
-Dentistry,2117,Clinical dentistry for dental practitioners
-Dentistry,3233,Dental assisting for dental nurses
-Veterinary Science,2116,Animal health for veterinarians
+Chemistry,2125,Process chemistry for production engineering
+Nursing,6131,Clinical support for nursing auxiliaries
+Pharmacy,2251,Pharmacology and dispensing for pharmacists
+Dentistry,2253,Clinical dentistry for dental practitioners
+Dentistry,6133,Dental assisting for dental nurses
+Veterinary Science,2240,Animal health for veterinarians
 Physiotherapy,2221,Rehabilitation for physiotherapists
 Occupational Therapy,2222,Functional rehabilitation for occupational therapists
-Psychology,2212,Clinical psychology for psychologists
-Psychology,2418,Chartered psychology for professional roles
-Law,2411,Legal practice for solicitors
-Law,2412,Advocacy for barristers
+Law,2412,Legal practice for solicitors
+Law,2411,Advocacy for barristers
 Law,3520,Legal support for associate professionals
-Accounting,2413,Financial reporting for chartered accountants
-Accounting,2421,Management accounting for certified accountants
-Accounting,3531,Technical accounting for accounting technicians
-Finance,2423,Investment analysis for financial analysts
-Finance,2424,Account management for financial account managers
-Finance,2425,Quantitative finance for actuaries and economists
-Economics,2425,Economic analysis for economists and statisticians
-Economics,2423,Market analysis for financial analysts
-Business Administration,2414,Strategic analysis for management consultants
-Business Administration,2422,Business analysis for business analysts
-Business Administration,3546,HR practice for human resources officers
-Management,2414,Organisational strategy for management consultants
-Management,1135,People management for HR directors
-Management,3546,Employee relations for HR officers
-Marketing,1132,Brand strategy for marketing directors
-Marketing,3543,Digital marketing for marketing associates
-Marketing,3547,Public relations for PR professionals
-Human Resources,1135,Strategic HR for HR directors
-Human Resources,3546,Operational HR for HR officers
-Human Resources,3576,Industrial relations for HR professionals
-Architecture,2431,Building design for architects
-Architecture,2435,Technical architecture for architectural technologists
-Architecture,3423,Interior design for interior designers
-Civil Engineering,2433,Cost management for quantity surveyors
-Surveying,2434,Land and property for chartered surveyors
-Surveying,2432,Urban planning for town planning officers
-Urban Planning,2432,Planning policy for town planning officers
-Urban Planning,2434,Land use for chartered surveyors
-Project Management,2132,Delivery management for IT architects
-Project Management,2126,Engineering projects for production engineers
-Project Management,2414,Business projects for management consultants
-Environmental Science,2142,Environmental assessment for environment professionals
-Environmental Science,2141,Conservation for conservation professionals
-Environmental Science,3553,Environmental compliance for associate professionals
-Geology,2113,Earth sciences for physical scientists
-Geology,2142,Geological surveying for environment professionals
+Accounting,2421,Financial reporting for chartered accountants
+Finance,2433,Quantitative finance for actuaries and economists
+Economics,2433,Economic analysis for economists and statisticians
+Business Administration,2431,Strategic analysis for management consultants
+Business Administration,3571,HR practice for human resources officers
+Management,2431,Organisational strategy for management consultants
+Management,1136,People management for HR directors
+Management,3571,Employee relations for HR officers
+Marketing,2493,Public relations for PR professionals
+Human Resources,1136,Strategic HR for HR directors
+Human Resources,3571,Operational HR for HR officers
+Architecture,2451,Building design for architects
+Architecture,3421,Interior design for interior designers
+Civil Engineering,2453,Cost management for quantity surveyors
+Surveying,2454,Land and property for chartered surveyors
+Urban Planning,2454,Land use for chartered surveyors
+Project Management,2133,Delivery management for IT architects
+Project Management,2125,Engineering projects for production engineers
+Project Management,2431,Business projects for management consultants
+Environmental Science,2152,Environmental assessment for environment professionals
+Environmental Science,2151,Conservation for conservation professionals
+Geology,2114,Earth sciences for physical scientists
+Geology,2152,Geological surveying for environment professionals

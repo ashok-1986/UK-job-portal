@@ -55,15 +55,15 @@ class LoadSocTests(TestCase):
 
     def test_shipped_csvs_load(self):
         call_command("load_soc", stdout=io.StringIO())
-        # Real data now loaded: 181 occupations, 106 degree maps, 363 skill maps
-        self.assertEqual(SocOccupation.objects.count(), 181)
-        self.assertEqual(SocDegreeMap.objects.count(), 106)
-        self.assertEqual(SocSkillMap.objects.count(), 363)
-        # Spot-check a few known entries
-        self.assertEqual(SocOccupation.objects.get(code="2133").title, "Programmers and software development professionals")
-        self.assertEqual(SocOccupation.objects.get(code="2136").title, "Data analysts and scientists")
-        self.assertTrue(SocDegreeMap.objects.filter(degree_subject="Computer Science", soc_id="2133").exists())
-        self.assertTrue(SocSkillMap.objects.filter(skill="Python", soc_id="2133").exists())
+        # Every SOC 2020 unit group from GOV.UK, plus the re-coded editorial maps (see data/soc/README.md)
+        self.assertEqual(SocOccupation.objects.count(), 412)
+        self.assertEqual(SocDegreeMap.objects.count(), 66)
+        self.assertEqual(SocSkillMap.objects.count(), 218)
+        # Titles as GOV.UK's Skilled Worker eligible-occupations table gives them
+        self.assertEqual(SocOccupation.objects.get(code="2133").title, "IT business analysts, architects and systems designers")
+        self.assertEqual(SocOccupation.objects.get(code="2134").title, "Programmers and software development professionals")
+        self.assertTrue(SocDegreeMap.objects.filter(degree_subject="Computer Science", soc_id="2134").exists())
+        self.assertTrue(SocSkillMap.objects.filter(skill="Python", soc_id="2134").exists())
 
 
 class LegalCopyTests(SimpleTestCase):

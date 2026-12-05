@@ -1,64 +1,35 @@
 skill,soc_code,reason
-Python,2133,Core language for software development and data science
-Java,2133,Enterprise application development for software engineers
-JavaScript,2134,Front-end and full-stack web development
-TypeScript,2134,Type-safe web development for scalable applications
-React,2134,Component-based front-end development for web roles
-Node.js,2133,Back-end JavaScript for full-stack development
-Go,2133,High-performance services for software engineering
-Rust,2133,Systems programming for performance-critical software
-C++,2133,Systems and game development for software engineers
-C#,2133,.NET enterprise development for software engineers
-SQL,2133,Database design and querying for software and data roles
-SQL,2136,Data extraction and analysis for data scientists
-NoSQL,2133,Document and key-value stores for modern applications
-AWS,2131,Cloud infrastructure for IT specialists
-AWS,2133,Cloud-native development for software engineers
-Azure,2131,Microsoft cloud for IT specialists
-Azure,2133,Cloud services for .NET developers
-GCP,2131,Google Cloud for IT specialists
-GCP,2136,BigQuery and Vertex AI for data science
-Docker,2133,Containerisation for software deployment
-Kubernetes,2131,Container orchestration for IT specialists
-Kubernetes,2133,Microservices deployment for software engineers
-Terraform,2131,Infrastructure as code for IT specialists
-CI/CD,2133,Automated pipelines for software delivery
-Git,2133,Version control for all software development
-Linux,2131,Server administration for IT specialists
-Linux,2133,Development environment for software engineers
-Networking,2131,Network configuration for IT specialists
-Networking,3122,Network maintenance for IT technicians
+Python,2134,Core language for software development and data science
+Java,2134,Enterprise application development for software engineers
+Node.js,2134,Back-end JavaScript for full-stack development
+Go,2134,High-performance services for software engineering
+Rust,2134,Systems programming for performance-critical software
+C++,2134,Systems and game development for software engineers
+C#,2134,.NET enterprise development for software engineers
+SQL,2134,Database design and querying for software and data roles
+NoSQL,2134,Document and key-value stores for modern applications
+AWS,2134,Cloud-native development for software engineers
+Azure,2134,Cloud services for .NET developers
+Docker,2134,Containerisation for software deployment
+Kubernetes,2134,Microservices deployment for software engineers
+CI/CD,2134,Automated pipelines for software delivery
+Git,2134,Version control for all software development
+Linux,2134,Development environment for software engineers
 Security,2135,Cyber security for security professionals
-Security,2133,Secure coding for software developers
+Security,2134,Secure coding for software developers
 Penetration Testing,2135,Offensive security for penetration testers
 Incident Response,2135,Security operations for incident responders
-Machine Learning,2136,Model development for data scientists
-Deep Learning,2136,Neural networks for AI specialists
-TensorFlow,2136,ML framework for data science
-PyTorch,2136,ML framework for research and production
-Data Analysis,2136,Insight generation for data analysts
-Data Visualisation,2136,Communication for data scientists
-Pandas,2136,Data manipulation for Python data science
-R,2136,Statistical computing for statisticians
-Tableau,2136,Business intelligence for analysts
-Power BI,2136,Microsoft BI for business analysts
-Spark,2136,Big data processing for data engineers
-Kafka,2133,Event streaming for software architects
-Microservices,2132,Distributed systems for IT architects
-System Design,2132,Architecture for IT business analysts
-Agile,2133,Delivery methodology for software teams
-Scrum,2133,Framework for software project management
-Jira,2133,Project tracking for software teams
-Testing,3134,Quality assurance for software testing
-Automation Testing,3134,Test automation for QA engineers
-Selenium,3134,Web testing for QA professionals
-Cypress,3134,Modern web testing for QA
-DevOps,2131,Operations for IT specialists
-DevOps,2133,Platform engineering for software engineers
-Site Reliability Engineering,2131,Reliability for IT specialists
-Observability,2131,Monitoring for IT operations
-Prometheus,2131,Metrics for IT operations
-Grafana,2131,Visualisation for IT operations
+Kafka,2134,Event streaming for software architects
+Microservices,2133,Distributed systems for IT architects
+System Design,2133,Architecture for IT business analysts
+Agile,2134,Delivery methodology for software teams
+Scrum,2134,Framework for software project management
+Jira,2134,Project tracking for software teams
+Testing,2136,Quality assurance for software testing
+Automation Testing,2136,Test automation for QA engineers
+Selenium,2136,Web testing for QA professionals
+Cypress,2136,Modern web testing for QA
+DevOps,2134,Platform engineering for software engineers
 Electrical Design,2123,Circuit design for electrical engineers
 PCB Design,2124,Board layout for electronics engineers
 Embedded C,2124,Firmware for electronics engineers
@@ -68,150 +39,104 @@ Verilog,2124,Hardware description for electronics
 VHDL,2124,Hardware description for electronics
 Mechanical Design,2122,CAD for mechanical engineers
 SolidWorks,2122,3D modelling for mechanical engineers
-AutoCAD,2121,Technical drawing for engineering professionals
-AutoCAD,3423,Interior design for interior designers
-Revit,2431,BIM for architects
+AutoCAD,3421,Interior design for interior designers
+Revit,2451,BIM for architects
 FEA,2122,Structural analysis for mechanical engineers
 CFD,2122,Fluid dynamics for mechanical engineers
-Manufacturing,2126,Production processes for production engineers
-Lean Manufacturing,2126,Efficiency for production engineers
-Six Sigma,2127,Quality improvement for quality engineers
-Quality Management,2127,QMS for quality engineers
-ISO 9001,2127,Standards compliance for quality engineers
-Project Management,2132,Delivery for IT architects
-Project Management,2126,Engineering projects for production engineers
-Project Management,2414,Business projects for management consultants
-PMP,2132,Certification for project managers
-PRINCE2,2132,Methodology for project managers
-Business Analysis,2132,Requirements for IT architects
-Business Analysis,2422,Analysis for business analysts
-Requirements Engineering,2132,Specification for systems designers
-Process Improvement,2422,Optimisation for business analysts
-Change Management,2414,Transformation for management consultants
-Stakeholder Management,2414,Communication for management consultants
-Financial Modelling,2423,Valuation for financial analysts
-Risk Management,2425,Assessment for actuaries and risk managers
-Regulatory Compliance,2426,Compliance for taxation experts
-Audit,2413,Assurance for chartered accountants
-Taxation,2426,Tax planning for taxation experts
-IFRS,2413,Reporting standards for accountants
-GAAP,2413,Accounting standards for accountants
+Manufacturing,2125,Production processes for production engineers
+Lean Manufacturing,2125,Efficiency for production engineers
+Six Sigma,2481,Quality improvement for quality engineers
+Quality Management,2481,QMS for quality engineers
+ISO 9001,2481,Standards compliance for quality engineers
+Project Management,2133,Delivery for IT architects
+Project Management,2125,Engineering projects for production engineers
+Project Management,2431,Business projects for management consultants
+PMP,2133,Certification for project managers
+PRINCE2,2133,Methodology for project managers
+Business Analysis,2133,Requirements for IT architects
+Business Analysis,2431,Analysis for business analysts
+Requirements Engineering,2133,Specification for systems designers
+Process Improvement,2431,Optimisation for business analysts
+Change Management,2431,Transformation for management consultants
+Stakeholder Management,2431,Communication for management consultants
+Risk Management,2433,Assessment for actuaries and risk managers
+Regulatory Compliance,2423,Compliance for taxation experts
+Audit,2421,Assurance for chartered accountants
+Taxation,2423,Tax planning for taxation experts
+IFRS,2421,Reporting standards for accountants
+GAAP,2421,Accounting standards for accountants
 Management Accounting,2421,Costing for management accountants
-Financial Reporting,2413,Statements for chartered accountants
-Treasury,2424,Cash management for financial account managers
-Corporate Finance,2423,Strategy for financial analysts
-Investment Banking,2423,Deals for financial analysts
-Asset Management,2423,Portfolio for financial analysts
-Private Equity,2423,Investments for financial analysts
-Venture Capital,2423,Startups for financial analysts
-Actuarial Science,2425,Risk for actuaries
-Insurance,3533,Underwriting for insurance underwriters
-Pensions,2425,Retirement for actuaries
-Banking,2424,Relationships for financial account managers
-FinTech,2133,Innovation for software engineers
-Blockchain,2133,Decentralised systems for software engineers
-Smart Contracts,2133,Web3 for software engineers
-Web3,2133,Decentralised apps for software engineers
-Mobile Development,2133,Apps for software developers
-iOS Development,2133,Apple ecosystem for software developers
-Android Development,2133,Google ecosystem for software developers
-Swift,2133,iOS language for software developers
-Kotlin,2133,Android language for software developers
-Flutter,2133,Cross-platform for software developers
-React Native,2134,Cross-platform web for web developers
-Clinical Research,2115,Trials for medical practitioners
-Clinical Trials,2115,Research for medical practitioners
-Epidemiology,2114,Public health for social scientists
+Financial Reporting,2421,Statements for chartered accountants
+Actuarial Science,2433,Risk for actuaries
+Insurance,3532,Underwriting for insurance underwriters
+Pensions,2433,Retirement for actuaries
+FinTech,2134,Innovation for software engineers
+Blockchain,2134,Decentralised systems for software engineers
+Smart Contracts,2134,Web3 for software engineers
+Web3,2134,Decentralised apps for software engineers
+Mobile Development,2134,Apps for software developers
+iOS Development,2134,Apple ecosystem for software developers
+Android Development,2134,Google ecosystem for software developers
+Swift,2134,iOS language for software developers
+Kotlin,2134,Android language for software developers
+Flutter,2134,Cross-platform for software developers
+Epidemiology,2115,Public health for social scientists
 Public Health,1171,Leadership for health services managers
 Health Policy,1171,Strategy for health services managers
-Health Informatics,2131,Data for IT specialists
-Medical Devices,2119,Regulation for health professionals
-Pharmacovigilance,2118,Safety for pharmacists
-Regulatory Affairs,2118,Compliance for pharmacists
-Quality Assurance,2127,Compliance for quality engineers
-GMP,2118,Manufacturing for pharmacists
+Pharmacovigilance,2251,Safety for pharmacists
+Regulatory Affairs,2251,Compliance for pharmacists
+Quality Assurance,2481,Compliance for quality engineers
+GMP,2251,Manufacturing for pharmacists
 GLP,2111,Laboratory for chemical scientists
-Nursing Care,2231,Patients for nurses
-Midwifery,2232,Birth for midwives
-Mental Health Nursing,2231,Specialist for nurses
-Paediatric Nursing,2231,Children for nurses
-Critical Care Nursing,2231,ICU for nurses
-Community Nursing,2231,Home for nurses
 Physiotherapy,2221,Rehabilitation for physiotherapists
 Occupational Therapy,2222,Function for occupational therapists
 Speech Therapy,2223,Communication for speech therapists
-Radiography,2217,Imaging for radiographers
-Pharmacy,2118,Medicines for pharmacists
-Hospital Pharmacy,2118,Clinical for pharmacists
-Community Pharmacy,2118,Retail for pharmacists
-Industrial Pharmacy,2118,Manufacturing for pharmacists
-Dentistry,2117,Oral health for dental practitioners
-Orthodontics,2117,Alignment for dental practitioners
-Oral Surgery,2117,Surgery for dental practitioners
-Veterinary Medicine,2116,Animals for veterinarians
-Small Animal,2116,Pets for veterinarians
-Large Animal,2116,Farm for veterinarians
-Equine,2116,Horses for veterinarians
-Zoological,2116,Wildlife for veterinarians
-Laboratory Medicine,3213,Diagnostics for medical technicians
-Pathology,2112,Disease for biochemists
-Microbiology,2112,Microbes for biochemists
-Immunology,2112,Immune for biochemists
-Genetics,2112,Genes for biochemists
-Molecular Biology,2112,Molecules for biochemists
-Biotechnology,2112,Applications for biochemists
-Bioinformatics,2136,Computational for data scientists
-Genomics,2112,Genomes for biochemists
-Proteomics,2112,Proteins for biochemists
-Clinical Biochemistry,2112,Metabolism for biochemists
-Haematology,2112,Blood for biochemists
-Histopathology,2112,Tissues for biochemists
-Medical Microbiology,2112,Infection for biochemists
-Virology,2112,Viruses for biochemists
+Radiography,2254,Imaging for radiographers
+Pharmacy,2251,Medicines for pharmacists
+Hospital Pharmacy,2251,Clinical for pharmacists
+Community Pharmacy,2251,Retail for pharmacists
+Industrial Pharmacy,2251,Manufacturing for pharmacists
+Dentistry,2253,Oral health for dental practitioners
+Orthodontics,2253,Alignment for dental practitioners
+Oral Surgery,2253,Surgery for dental practitioners
+Veterinary Medicine,2240,Animals for veterinarians
+Small Animal,2240,Pets for veterinarians
+Large Animal,2240,Farm for veterinarians
+Equine,2240,Horses for veterinarians
+Zoological,2240,Wildlife for veterinarians
 Teaching,2311,Education for higher education teachers
 Teaching,2313,Secondary for secondary teachers
 Teaching,2314,Primary for primary teachers
-Special Education,2315,SEN for special needs teachers
 Curriculum Design,2311,Programmes for higher education teachers
 Assessment,2311,Evaluation for teachers
 Educational Technology,2311,EdTech for teachers
-Research,2143,Innovation for R&D managers
-Grant Writing,2143,Funding for R&D managers
-Academic Writing,2143,Publications for researchers
-Peer Review,2143,Quality for researchers
-Laboratory Management,2143,Operations for R&D managers
 Intellectual Property,2419,Patents for legal professionals
-Patent Law,2411,Protection for solicitors
-Contract Law,2411,Agreements for solicitors
-Corporate Law,2411,Companies for solicitors
-Employment Law,2411,Workplace for solicitors
-Immigration Law,2411,Visas for solicitors
-Commercial Litigation,2412,Disputes for barristers
-Arbitration,2412,Resolution for barristers
-Mediation,2412,Negotiation for barristers
-Human Rights,2411,Advocacy for solicitors
-Environmental Law,2411,Regulation for solicitors
-Data Protection,2411,GDPR for solicitors
-Cyber Law,2411,Digital for solicitors
-Competition Law,2411,Markets for solicitors
-Architecture Design,2431,Buildings for architects
-Urban Design,2432,Cities for town planners
-Landscape Architecture,2431,Outdoor for architects
-Interior Architecture,3423,Spaces for interior designers
-Sustainable Design,2431,Green for architects
-Building Regulations,2431,Compliance for architects
-Construction Management,2121,Projects for engineering professionals
-Quantity Surveying,2433,Costs for quantity surveyors
-Building Surveying,2434,Condition for chartered surveyors
-Property Management,2434,Assets for chartered surveyors
-Real Estate,3544,Sales for estate agents
-Facilities Management,1163,Buildings for retail managers
-Health and Safety,3552,Compliance for safety officers
-Risk Assessment,3552,Identification for safety officers
-Fire Safety,3552,Prevention for safety officers
-Environmental Management,2142,Systems for environment professionals
-Sustainability,2142,Strategy for environment professionals
-Carbon Management,2142,Emissions for environment professionals
+Patent Law,2412,Protection for solicitors
+Contract Law,2412,Agreements for solicitors
+Corporate Law,2412,Companies for solicitors
+Employment Law,2412,Workplace for solicitors
+Immigration Law,2412,Visas for solicitors
+Commercial Litigation,2411,Disputes for barristers
+Arbitration,2411,Resolution for barristers
+Mediation,2411,Negotiation for barristers
+Human Rights,2412,Advocacy for solicitors
+Environmental Law,2412,Regulation for solicitors
+Data Protection,2412,GDPR for solicitors
+Cyber Law,2412,Digital for solicitors
+Competition Law,2412,Markets for solicitors
+Architecture Design,2451,Buildings for architects
+Landscape Architecture,2451,Outdoor for architects
+Interior Architecture,3421,Spaces for interior designers
+Sustainable Design,2451,Green for architects
+Building Regulations,2451,Compliance for architects
+Quantity Surveying,2453,Costs for quantity surveyors
+Building Surveying,2454,Condition for chartered surveyors
+Property Management,2454,Assets for chartered surveyors
+Real Estate,3555,Sales for estate agents
+Facilities Management,1150,Buildings for retail managers
+Environmental Management,2152,Systems for environment professionals
+Sustainability,2152,Strategy for environment professionals
+Carbon Management,2152,Emissions for environment professionals
 Renewable Energy,2123,Power for electrical engineers
 Solar,2123,PV for electrical engineers
 Wind,2123,Turbines for electrical engineers
@@ -220,145 +145,75 @@ Smart Grid,2123,Networks for electrical engineers
 Electric Vehicles,2122,Transport for mechanical engineers
 Autonomous Vehicles,2124,Systems for electronics engineers
 Robotics,2124,Automation for electronics engineers
-AI Ethics,2136,Responsibility for data scientists
-Data Ethics,2136,Privacy for data scientists
-Responsible AI,2136,Governance for AI specialists
-Digital Transformation,2414,Change for management consultants
-Cloud Migration,2131,Transition for IT specialists
-Legacy Modernisation,2133,Refactoring for software engineers
-API Design,2133,Interfaces for software engineers
-GraphQL,2133,Queries for software engineers
-REST,2133,Services for software engineers
-Event-Driven,2133,Patterns for software engineers
-Serverless,2131,Functions for IT specialists
-Edge Computing,2131,Distributed for IT specialists
+Digital Transformation,2431,Change for management consultants
+Legacy Modernisation,2134,Refactoring for software engineers
+API Design,2134,Interfaces for software engineers
+GraphQL,2134,Queries for software engineers
+REST,2134,Services for software engineers
+Event-Driven,2134,Patterns for software engineers
 IoT,2124,Devices for electronics engineers
 Industrial IoT,2124,Manufacturing for electronics engineers
 Digital Twin,2124,Simulation for electronics engineers
-AR/VR,2134,Immersive for web developers
-Unity,2133,Game engine for software developers
-Unreal Engine,2133,Game engine for software developers
-Game Development,2133,Entertainment for software developers
+Unity,2134,Game engine for software developers
+Unreal Engine,2134,Game engine for software developers
+Game Development,2134,Entertainment for software developers
 Technical Writing,3412,Documentation for writers
 UX Writing,3412,Content for writers
 Content Strategy,3413,Planning for content professionals
-SEO,3543,Search for marketing associates
-SEM,3543,Paid for marketing associates
-Social Media,3543,Platforms for marketing associates
-Email Marketing,3543,Campaigns for marketing associates
-Marketing Automation,3543,Tools for marketing associates
-CRM,3546,Systems for HR officers
-Salesforce,3542,Platform for sales managers
-HubSpot,3543,Inbound for marketing associates
-Analytics,2136,Insights for data scientists
-Google Analytics,2136,Web for data scientists
-Mixpanel,2136,Product for data scientists
-Amplitude,2136,Behaviour for data scientists
-A/B Testing,2136,Experiments for data scientists
-Growth Hacking,3543,Growth for marketing associates
-Product Management,2414,Strategy for management consultants
-Product Strategy,2414,Vision for management consultants
-Product Discovery,2414,Research for management consultants
-Product Analytics,2136,Metrics for data scientists
-Roadmapping,2414,Planning for management consultants
-Prioritisation,2414,Decisions for management consultants
-Stakeholder Communication,2414,Alignment for management consultants
-User Research,3422,Insights for product designers
-Usability Testing,3422,Validation for product designers
-Interaction Design,3422,Behaviour for product designers
-Visual Design,3421,Aesthetics for graphic designers
-Design Systems,3421,Consistency for graphic designers
-Prototyping,3422,Validation for product designers
-Figma,3422,Tool for product designers
-Sketch,3422,Tool for product designers
-Adobe Creative Suite,3421,Tools for graphic designers
-Photoshop,3421,Editing for graphic designers
-Illustrator,3421,Vector for graphic designers
-InDesign,3421,Layout for graphic designers
-After Effects,3421,Motion for graphic designers
+CRM,3571,Systems for HR officers
+Salesforce,3556,Platform for sales managers
+Product Management,2431,Strategy for management consultants
+Product Strategy,2431,Vision for management consultants
+Product Discovery,2431,Research for management consultants
+Roadmapping,2431,Planning for management consultants
+Prioritisation,2431,Decisions for management consultants
+Stakeholder Communication,2431,Alignment for management consultants
 Premiere Pro,3417,Video for audio-visual operators
 Final Cut Pro,3417,Video for audio-visual operators
 DaVinci Resolve,3417,Colour for audio-visual operators
 Motion Graphics,3417,Animation for audio-visual operators
-3D Modelling,3422,Forms for product designers
-Blender,3422,Open source for product designers
-Maya,3422,Professional for product designers
-Cinema 4D,3422,Motion for product designers
 Photography,3417,Images for photographers
 Video Production,3417,Film for audio-visual operators
 Animation,3414,Movement for dancers and choreographers
-Graphic Design,3421,Communication for graphic designers
-Brand Design,3421,Identity for graphic designers
-Typography,3421,Text for graphic designers
-Layout,3421,Composition for graphic designers
-Print Design,3421,Production for graphic designers
-Packaging Design,3422,Products for product designers
-Exhibition Design,3422,Spaces for product designers
-Service Design,2414,Systems for management consultants
-Design Thinking,2414,Innovation for management consultants
-Human-Centred Design,3422,Users for product designers
-Accessibility,3422,Inclusion for product designers
-Inclusive Design,3422,Equity for product designers
-Design Operations,3421,Process for graphic designers
-Design Leadership,1134,Strategy for advertising directors
-Creative Direction,1134,Vision for advertising directors
+Service Design,2431,Systems for management consultants
+Design Thinking,2431,Innovation for management consultants
 Art Direction,3416,Visual for arts officers
-Creative Strategy,1134,Brands for advertising directors
 Copywriting,3412,Words for writers
 Content Marketing,3413,Strategy for content professionals
 Storytelling,3412,Narrative for writers
 Editorial,3412,Publications for writers
 Journalism,3412,News for writers
 Technical Communication,3412,Documentation for writers
-Proposal Writing,2414,Bids for management consultants
-Report Writing,2414,Documents for management consultants
-Presentation Design,3421,Slides for graphic designers
+Proposal Writing,2431,Bids for management consultants
+Report Writing,2431,Documents for management consultants
 Public Speaking,3413,Delivery for actors and presenters
 Facilitation,3413,Groups for actors and presenters
-Workshop Design,2414,Sessions for management consultants
+Workshop Design,2431,Sessions for management consultants
 Training Delivery,2311,Education for higher education teachers
 Coaching,3413,Development for actors and presenters
 Mentoring,3413,Guidance for actors and presenters
 Leadership,1131,Strategy for financial managers
-Team Management,1135,People for HR directors
-Performance Management,1135,Reviews for HR directors
-Talent Acquisition,3548,Recruitment for consultants
-Employer Branding,3547,Reputation for PR professionals
-Employee Engagement,3546,Culture for HR officers
-Learning Development,3546,Growth for HR officers
-Diversity Inclusion,3546,Equity for HR officers
-Wellbeing,3546,Health for HR officers
-Organisational Development,2414,Capability for management consultants
-Culture Change,2414,Values for management consultants
+Team Management,1136,People for HR directors
+Performance Management,1136,Reviews for HR directors
+Employer Branding,2493,Reputation for PR professionals
+Employee Engagement,3571,Culture for HR officers
+Learning Development,3571,Growth for HR officers
+Diversity Inclusion,3571,Equity for HR officers
+Wellbeing,3571,Health for HR officers
+Organisational Development,2431,Capability for management consultants
+Culture Change,2431,Values for management consultants
 Strategic Planning,1131,Direction for financial managers
-Business Strategy,2414,Vision for management consultants
-Market Analysis,2423,Insights for financial analysts
-Competitive Intelligence,2423,Competitors for financial analysts
-Go-to-Market,2414,Launch for management consultants
-Product Launch,2414,Release for management consultants
-Pricing Strategy,2423,Value for financial analysts
-Revenue Operations,1132,Growth for marketing directors
-Sales Operations,3542,Enablement for sales managers
-Sales Enablement,3542,Tools for sales managers
-Account Management,3542,Relationships for sales managers
-Customer Success,3542,Retention for sales managers
-Partnerships,3542,Alliances for sales managers
-Business Development,3542,Growth for sales managers
-Negotiation,3542,Deals for sales managers
-Closing,3542,Wins for sales managers
-Pipeline Management,3542,Forecasting for sales managers
-CRM Administration,3546,Systems for HR officers
-Data Quality,2136,Integrity for data scientists
-Data Governance,2136,Policy for data scientists
-Data Architecture,2132,Structure for IT architects
-Data Engineering,2136,Pipelines for data scientists
-Data Modelling,2136,Schemas for data scientists
-Data Warehousing,2136,Storage for data scientists
-ETL,2136,Integration for data scientists
-ELT,2136,Modern for data scientists
-Data Lake,2136,Raw for data scientists
-Data Mesh,2136,Decentralised for data scientists
-Data Catalog,2136,Discovery for data scientists
-Data Lineage,2136,Tracking for data scientists
-Master Data Management,2136,Golden for data scientists
-Metadata Management,2136,Context for data scientists
+Business Strategy,2431,Vision for management consultants
+Go-to-Market,2431,Launch for management consultants
+Product Launch,2431,Release for management consultants
+Sales Operations,3556,Enablement for sales managers
+Sales Enablement,3556,Tools for sales managers
+Account Management,3556,Relationships for sales managers
+Customer Success,3556,Retention for sales managers
+Partnerships,3556,Alliances for sales managers
+Business Development,3556,Growth for sales managers
+Negotiation,3556,Deals for sales managers
+Closing,3556,Wins for sales managers
+Pipeline Management,3556,Forecasting for sales managers
+CRM Administration,3571,Systems for HR officers
+Data Architecture,2133,Structure for IT architects
