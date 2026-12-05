@@ -1,5 +1,5 @@
 from django.contrib.auth import views as auth_views
-from django.contrib.auth.decorators import login_not_required
+from django.contrib.auth.decorators import login_not_required, login_required
 from django.contrib.auth.hashers import make_password
 from django.core import signing
 from django.db import IntegrityError, transaction
@@ -95,6 +95,7 @@ def verify_email(request, token):
     return message(request, "Email confirmed", "You can now log in.", action=(reverse("login"), "Log in"))
 
 
+@login_required
 @require_GET
 def account(request):
     profile = request.user.profile  # always the signed-in user's own record; no ids in URLs

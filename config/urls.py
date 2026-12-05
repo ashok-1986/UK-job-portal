@@ -5,5 +5,6 @@ from config import views
 urlpatterns = [
     path("", views.home, name="home"),
     path("api/health/", views.health, name="health"),
+    path("stories/", include("stories.urls")),
     path("", include("accounts.urls")),
 ]
