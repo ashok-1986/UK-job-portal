@@ -260,21 +260,6 @@ def company_detail(request, company_number):
 
 @login_not_required
 @require_GET
-def salary_index(request):
-    """Salary bands by occupation (SOC code) - placeholder for now."""
-    from reference.models import SocOccupation
-
-    occupations = SocOccupation.objects.all().order_by("code")
-
-    context = {
-        "occupations": occupations,
-        "note": "Salary data will be added from ONS Annual Survey of Hours and Earnings (ASHE). Currently showing occupation codes available for sponsorship.",
-    }
-    return render(request, "jobs/salaries.html", context)
-
-
-@login_not_required
-@require_GET
 def company_index(request):
     """List of all companies with sponsor matches, paginated."""
     # Aggregate match counts per company_number from CompaniesHouseMatch

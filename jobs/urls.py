@@ -1,4 +1,4 @@
-"""URLs for jobs, companies, salaries, and role discovery."""
+"""URLs for the sponsor search, companies, role discovery and shortlist."""
 from django.urls import path
 
 from jobs import views
@@ -13,5 +13,4 @@ urlpatterns = [
     path("companies/", views.company_index, name="company_index"),
     path("companies/<str:company_number>/", views.company_detail, name="company_detail"),
     path("vacancy/<int:pk>/", views.vacancy_detail, name="vacancy_detail"),
-    path("salaries/", views.salary_index, name="salaries"),
 ]

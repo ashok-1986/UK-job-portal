@@ -1,12 +1,10 @@
 {% with here=request.resolver_match.view_name %}{# view_name keeps the namespace ("jobs:search"); url_name drops it #}
 {% if variant == "masthead" or variant == "sections" %}
-  {# The wordmark links home. "Sponsors" is the register search: a list of licences, not jobs. Keep labels short; the row wraps near 1150px. #}
+  {# The wordmark links home. "Sponsors" is the register search: a list of licences, not jobs. Keep labels short so the row does not wrap. #}
   <a class="masthead-link" href="{% url 'jobs:role_discover' %}"{% if here == 'jobs:role_discover' %} aria-current="page"{% endif %}>Your roles</a>
   <a class="masthead-link" href="{% url 'jobs:search' %}"{% if here == 'jobs:search' %} aria-current="page"{% endif %}>Sponsors</a>
-  <a class="masthead-link" href="{% url 'jobs:company_index' %}"{% if here == 'jobs:company_index' %} aria-current="page"{% endif %}>Companies</a>
-  <a class="masthead-link" href="{% url 'jobs:salaries' %}"{% if here == 'jobs:salaries' %} aria-current="page"{% endif %}>Salaries</a>
-  <a class="masthead-link" href="{% url 'disciplines:index' %}"{% if here == 'disciplines:index' %} aria-current="page"{% endif %}>Disciplines</a>
-  <a class="masthead-link" href="{% url 'stories:index' %}"{% if here == 'stories:index' %} aria-current="page"{% endif %}>Stories</a>
+  {# Companies is reached from Sponsors, Disciplines from Your roles. #}
+  <a class="masthead-link" href="{% url 'stories:index' %}"{% if here == 'stories:index' %} aria-current="page"{% endif %}>Guides</a>
   {% if variant == "masthead" and not user.is_authenticated %}{# the sheet has its own Log in pill #}
   <a class="masthead-link" href="{% url 'login' %}"{% if here == 'login' %} aria-current="page"{% endif %}>Log in</a>
   {% endif %}

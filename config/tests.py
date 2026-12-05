@@ -21,7 +21,7 @@ class DenyByDefaultTests(SimpleTestCase):
         "register", "login", "check_email", "verify_email",
         "password_reset", "password_reset_done", "password_reset_confirm", "password_reset_complete",
         "jobs:search", "jobs:role_discover", "jobs:shortlist", "jobs:company_index", "jobs:company_detail",
-        "jobs:vacancy_detail", "jobs:salaries",
+        "jobs:vacancy_detail",
         "disciplines:index", "disciplines:degree_detail", "disciplines:skill_detail", "disciplines:occupation_detail",
         "free_tools:visa_runway", "free_tools:register_plain", "free_tools:occupation_index",
         "free_tools:occupation_detail",
@@ -76,7 +76,12 @@ class PlatformTests(TestCase):
         response = self.client.get("/")
         self.assertContains(response, f'<a class="masthead-link" href="{reverse("jobs:role_discover")}">Your roles</a>')
         self.assertContains(response, f'<a class="masthead-link" href="{reverse("jobs:search")}">Sponsors</a>')
+        self.assertContains(response, f'<a class="masthead-link" href="{reverse("stories:index")}">Guides</a>')
         self.assertNotContains(response, ">Jobs</a>")  # the register lists licences, not jobs
+
+    def test_pages_dropped_from_the_nav_are_still_linked(self):
+        self.assertContains(self.client.get(reverse("jobs:search")), f'href="{reverse("jobs:company_index")}"')
+        self.assertContains(self.client.get(reverse("jobs:role_discover")), f'href="{reverse("disciplines:index")}"')
 
     def test_current_page_is_marked_on_namespaced_routes(self):
         response = self.client.get(reverse("jobs:search"))
@@ -89,5 +94,5 @@ class PlatformTests(TestCase):
 
     def test_phone_menu_carries_the_section_links(self):
         sheet = self.client.get("/").content.decode().split('id="account-sheet"', 1)[1].split("</nav>", 1)[0]
-        for name in ("jobs:role_discover", "jobs:search", "jobs:company_index", "jobs:salaries", "disciplines:index", "stories:index"):
+        for name in ("jobs:role_discover", "jobs:search", "stories:index"):
             self.assertIn(f'href="{reverse(name)}"', sheet, name)
