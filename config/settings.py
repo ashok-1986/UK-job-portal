@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "accounts",
     "sponsors",
     "stories",
+    "jobs",
     "reference",
     "billing",
 ]

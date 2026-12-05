@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero-screen" id="top">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">Salary data</p>
+      <h1 class="t-display">Salary bands by occupation <span class="marker">for sponsored roles</span>.</h1>
+      <p class="t-lead hero-lead">Occupation codes from the SOC 2020 classification that appear on the sponsor register. Salary data from ONS ASHE will be added in the next iteration.</p>
+      <div class="hero-actions">
+        <a class="pill pill--secondary" href="{% url 'jobs:search' %}">Search sponsors</a>
+        <a class="pill pill--secondary" href="{% url 'jobs:company_index' %}">Browse companies</a>
+      </div>
+      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
+    </div>
+  </div>
+</section>
+
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="Salaries"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+
+{% if note %}
+<section class="chapter chapter--closing">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">Note</p>
+      <h2 class="t-heading section-head__title">Data coming soon</h2>
+    </div>
+    <p class="t-body">{{ note }}</p>
+  </div>
+</section>
+{% endif %}
+
+<section class="chapter">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">SOC 2020 occupations</p>
+      <h2 class="t-heading section-head__title">{{ occupations|length }} occupation codes available</h2>
+      <p class="section-head__support">These are the occupations that appear on the sponsor register. Each links to degree and skill maps.</p>
+    </div>
+
+    <ul class="occupation-list">
+      {% for occ in occupations %}
+      <li class="occupation-item">
+        <a href="#" class="occupation-item__link">
+          <span class="occupation-item__code t-eyebrow">{{ occ.code }}</span>
+          <span class="occupation-item__title t-body">{{ occ.title }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+{% endblock %}
