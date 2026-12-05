@@ -87,6 +87,18 @@ class PlatformTests(TestCase):
         response = self.client.get(reverse("jobs:search"))
         self.assertContains(response, f'href="{reverse("jobs:search")}" aria-current="page"')
 
+    def test_old_occupation_pages_redirect_to_disciplines(self):
+        self.assertRedirects(self.client.get(reverse("free_tools:occupation_index")), reverse("disciplines:index"), status_code=301)
+        self.assertRedirects(
+            self.client.get(reverse("free_tools:occupation_detail", args=["2134"])),
+            reverse("disciplines:occupation_detail", args=["2134"]), status_code=301, fetch_redirect_response=False,
+        )
+
+    def test_disciplines_do_not_claim_the_register_lists_occupations(self):
+        response = self.client.get(reverse("disciplines:index"))
+        self.assertContains(response, "not an official list")
+        self.assertNotContains(response, "on the sponsor register")  # the register has no occupation codes
+
     def test_footer_links_the_free_tools(self):
         footer = self.client.get("/").content.decode().split('class="footer-links"', 1)[1]
         for name in ("free_tools:register_plain", "free_tools:visa_runway"):

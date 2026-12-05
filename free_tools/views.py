@@ -7,7 +7,7 @@ import json
 from datetime import date, timedelta
 from django.contrib.auth.decorators import login_not_required, login_required
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET, require_POST
 from django.urls import reverse
 
@@ -88,49 +88,11 @@ def visa_runway_planner(request):
 
 @login_not_required
 @require_GET
-def plain_register_page(request, soc_code=None):
-    """Plain-word register pages for SEO - one page per SOC occupation."""
-    from reference.models import SocOccupation, SocDegreeMap, SocSkillMap
-
+def occupation_redirect(request, soc_code=None):
+    """These pages duplicated /disciplines/ and claimed sponsor counts nobody has; old links land on the same occupation."""
     if soc_code:
-        try:
-            occupation = SocOccupation.objects.get(code=soc_code)
-        except SocOccupation.DoesNotExist:
-            return render(request, "free_tools/404.html", status=404)
-
-        # Get degree maps
-        degree_maps = SocDegreeMap.objects.filter(soc=occupation).select_related("soc")
-        skill_maps = SocSkillMap.objects.filter(soc=occupation).select_related("soc")
-
-        # Get live sponsor count for this occupation
-        # This would need a mapping from SOC code to route - simplified for now
-        sponsor_count = 0  # Would need route->SOC mapping
-
-        context = {
-            "occupation": occupation,
-            "degree_maps": degree_maps,
-            "skill_maps": skill_maps,
-            "sponsor_count": sponsor_count,
-            "page_title": f"{occupation.title} (SOC {occupation.code}) - UK Sponsorship Portal",
-            "meta_description": f"Find UK employers licensed to sponsor {occupation.title} roles. See which companies hire for SOC {occupation.code}.",
-        }
-        return render(request, "free_tools/occupation_page.html", context)
-
-    # List all occupations
-    occupations = SocOccupation.objects.all().order_by("title")
-
-    # Group by first letter for navigation
-    from collections import defaultdict
-    grouped = defaultdict(list)
-    for occ in occupations:
-        first = occ.title[0].upper()
-        grouped[first].append(occ)
-
-    return render(request, "free_tools/occupation_index.html", {
-        "grouped": dict(sorted(grouped.items())),
-        "page_title": "Browse Occupations - UK Sponsorship Portal",
-        "meta_description": "Browse all UK Standard Occupational Classification (SOC 2020) codes. Find which employers sponsor each occupation.",
-    })
+        return redirect("disciplines:occupation_detail", code=soc_code, permanent=True)
+    return redirect("disciplines:index", permanent=True)
 
 
 @login_not_required
