@@ -1,6 +1,12 @@
-/* Base, type recipes and components. Mobile first: base rules target a 360px screen. */
+/* Base, type recipes and components. Mobile first: base rules target a 360px screen.
+   Visual language: DESIGN.md. Layout: every section is full bleed, .container constrains the content. */
 
 *, *::before, *::after { box-sizing: border-box; }
+
+html {
+  overflow-x: clip; /* clip without creating a scroll container */
+  scroll-padding-top: var(--masthead-offset); /* keeps focused controls clear of the sticky bar */
+}
 
 body {
   margin: 0;
@@ -15,6 +21,40 @@ body {
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--color-wine); outline-offset: 3px; }
 
+/* Full bleed layout
+   Sections are block-level, so they span the viewport by default. No 100vw: it ignores the
+   scrollbar width and causes horizontal overflow. .container does the constraining. */
+.container {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
+}
+
+main { display: block; }
+
+/* Section rhythm
+   A white chapter is the default; the contrast and statement bands are the two departures. */
+.section { display: block; }
+
+.chapter { padding-block: var(--space-56); }
+
+.contrast-band {
+  background-color: var(--color-mist);
+  padding-block: var(--space-56);
+}
+
+.statement-band {
+  background-color: var(--color-canvas);
+  border-block: 1px solid var(--color-rule);
+  padding-block: var(--space-56);
+}
+
+.media-inset {
+  border-radius: var(--radius-media);
+  overflow: clip;
+}
+
 /* Type recipes */
 .t-display { font: var(--type-display); letter-spacing: var(--track-display); }
 .t-statement { font: var(--type-statement); letter-spacing: var(--track-statement); }
@@ -26,83 +66,117 @@ a { color: inherit; }
 .t-action { font: var(--type-action); letter-spacing: var(--track-action); }
 .t-eyebrow { font: var(--type-eyebrow); letter-spacing: var(--track-eyebrow); }
 .t-utility { font: var(--type-utility); letter-spacing: var(--track-utility); }
+.t-index-display { font: var(--type-index-display); letter-spacing: var(--track-index-display); }
+.t-counterpoint { font: var(--type-counterpoint); letter-spacing: var(--track-counterpoint); }
+.t-proof-title { font: var(--type-proof-title); letter-spacing: var(--track-proof-title); }
+.t-proof-copy { font: var(--type-proof-copy); letter-spacing: var(--track-proof-copy); }
+.t-proof-date { font: var(--type-proof-date); letter-spacing: var(--track-proof-date); }
 
-/* Masthead */
+/* Masthead
+   Sticky, solid white, hairline bottom rule. Three zones: wordmark left, centred plain
+   anchor links, primary pill right. */
+.masthead-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--color-canvas);
+  border-bottom: 1px solid var(--color-rule);
+}
+
 .masthead {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-16) var(--space-24);
+  gap: var(--space-12) var(--space-24);
+  width: 100%;
   max-width: var(--page-max);
-  margin: 0 auto;
-  padding: var(--space-12) var(--page-pad);
+  margin-inline: auto;
+  padding-block: var(--space-12);
+  padding-inline: var(--page-pad);
 }
-.masthead-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
+
+.masthead-nav {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8) var(--space-24);
+  min-width: 0;
+}
 .masthead-nav form { margin: 0; }
 
-/* Frosted bar: a translucent material the page scrolls under, instead of an opaque strip */
-.masthead-bar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: rgb(255 255 255 / 0.72);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-}
-/* Scroll edge: a soft fade where content meets the bar, not a hard divider */
-.masthead-bar::after {
-  content: "";
-  position: absolute;
-  inset: 100% 0 auto;
-  height: var(--space-16);
-  background: linear-gradient(rgb(255 255 255 / 0.72), rgb(255 255 255 / 0));
-  pointer-events: none;
+.masthead-action {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-12);
 }
 
 .wordmark {
   margin: 0;
-  font: var(--type-card-copy);
-  letter-spacing: -0.01em;
   color: var(--color-ink);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
   text-decoration: none;
+  white-space: nowrap;
 }
 a.wordmark:hover { color: var(--color-wine); }
 
-/* Pills */
+/* Plain mono links. The current page is marked by an underline as well as colour. */
+.masthead-link {
+  padding-block: var(--space-8);
+  color: var(--color-ink);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.masthead-link:hover { color: var(--color-wine); }
+.masthead-link[aria-current="page"] {
+  color: var(--color-wine);
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
+/* Pills. Fill and ink are the only things that change; nothing lifts or scales. */
 .pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 48px;
   padding: 0 var(--space-24);
-  border: 1px solid transparent; /* invisible normally; becomes the outline in Windows high-contrast mode */
+  border: 1px solid transparent; /* invisible normally; becomes the outline in forced-colors mode */
   border-radius: var(--radius-pill);
   font: var(--type-action);
   letter-spacing: var(--track-action);
   text-transform: uppercase;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent; /* the press scale below is the touch feedback */
-  transition: transform 100ms ease-out, background-color 150ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
-.pill:active { transform: scale(0.97); } /* feedback on press, not on release */
-.pill--primary { background: var(--color-ink); color: var(--color-canvas); }
-.pill--primary:hover { background: var(--color-wine); }
-.pill--secondary { background: var(--color-mist); color: var(--color-ink); }
-.pill--secondary:hover { background: var(--color-marker); }
+.pill--primary { background-color: var(--color-ink); color: var(--color-canvas); }
+.pill--primary:hover, .pill--primary:active { background-color: var(--color-wine); }
+.pill--secondary { background-color: var(--color-mist); color: var(--color-ink); }
+.pill--secondary:hover, .pill--secondary:active { background-color: var(--color-marker); }
 
-/* Phones get a Menu button and a bottom sheet; wider screens keep the pills in the masthead.
-   Browsers without native popovers keep the pills everywhere. */
+/* Phones get a Menu button and a bottom sheet; wider screens keep the links in the masthead.
+   Browsers without native popovers keep the links everywhere. */
 .masthead-menu { display: none; }
 @supports selector(:popover-open) {
   @media (max-width: 767.98px) {
     .masthead-nav { display: none; }
     .masthead-menu { display: inline-flex; }
+    .masthead-action .pill--primary { display: none; } /* the hero carries the primary action on phones */
   }
 }
 
-/* Bottom sheet (motion in static/js/motion.js) */
+/* Bottom sheet (motion in static/js/motion.js). No shadow: the scrim separates it from the page. */
 .sheet {
   --sheet-overscroll: 80px; /* hidden below the screen so pulling up never shows a gap; OVERSCROLL in motion.js */
   inset: auto 0 calc(-1 * var(--sheet-overscroll));
@@ -113,9 +187,8 @@ a.wordmark:hover { color: var(--color-wine); }
   padding: var(--space-12) var(--page-pad) calc(var(--space-32) + var(--sheet-overscroll) + env(safe-area-inset-bottom, 0px));
   border: 0;
   border-radius: var(--radius-media) var(--radius-media) 0 0;
-  background: var(--color-canvas);
+  background-color: var(--color-canvas);
   color: var(--color-ink);
-  box-shadow: 0 -8px 40px rgb(18 18 18 / 0.16);
   touch-action: none; /* vertical drags move the sheet, not the page */
   -webkit-user-select: none;
   user-select: none;
@@ -155,21 +228,40 @@ a.wordmark:hover { color: var(--color-wine); }
   box-decoration-break: clone;
 }
 
-/* Page body */
-main {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: var(--space-48) var(--page-pad) var(--space-112);
+/* Hero */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-24);
+  width: 100%;
+  text-align: center;
 }
-
-.hero { display: flex; flex-direction: column; align-items: center; gap: var(--space-24); text-align: center; }
 .hero > * { margin: 0; }
 .hero h1 { max-width: 1100px; }
 .hero-lead { max-width: 700px; color: var(--color-copy); }
-.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); margin-top: var(--space-8); }
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-12);
+  margin-top: var(--space-8);
+}
 .hero-note { max-width: 700px; margin-top: var(--space-32); color: var(--color-copy); }
 
-.panel { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-24); max-width: 560px; }
+/* Main content: a container on any page that is not a full-bleed composition. */
+main .container { padding-block: var(--space-48) var(--space-56); }
+
+/* The first white block under a full-bleed media hero. */
+.section--lead .container { padding-block: var(--space-48) var(--space-56); }
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-24);
+  max-width: 560px;
+}
 .panel > * { margin: 0; }
 
 /* Forms (Django's default div rendering) */
@@ -197,7 +289,11 @@ main {
   cursor: pointer;
 }
 .form fieldset div div label:hover { background: var(--color-rule); }
-.form fieldset div div label:has(input:checked) { background: var(--color-canvas); box-shadow: inset 0 0 0 2px var(--color-ink); }
+.form fieldset div div label:has(input:checked) {
+  background: var(--color-canvas);
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
 .form fieldset > div { display: flex; flex-direction: column; gap: var(--space-10); }
 .form input[type="radio"] { width: 18px; height: 18px; margin: 0; accent-color: var(--color-wine); }
 .form input:not([type="radio"]) {
@@ -232,41 +328,75 @@ main {
 .form-links a { display: inline-flex; align-items: center; min-height: 44px; } /* 44px tap target */
 .form-links a:hover { color: var(--color-wine); }
 
-/* Utility footer */
-.footer {
+/* Utility footer: hairline top, wordmark left, links centre, copyright right. */
+.footer { border-top: 1px solid var(--color-rule); }
+.footer-container { padding-block: var(--space-32) var(--space-48); }
+.footer-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-12) var(--space-24);
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: var(--space-32) var(--page-pad) var(--space-48);
-  border-top: 1px solid var(--color-rule);
 }
-.footer p { margin: 0; }
-.footer-note { max-width: 640px; color: var(--color-copy); }
+.footer-links {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8) var(--space-24);
+  min-width: 0;
+}
+.footer-links form { margin: 0; }
+.footer-link {
+  padding-block: var(--space-8);
+  color: var(--color-ink);
+  font: var(--type-utility);
+  letter-spacing: var(--track-utility);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.footer-link:hover { color: var(--color-wine); }
+.footer-copyright { margin: 0; color: var(--color-ink); }
+.footer-note { max-width: 640px; margin: var(--space-24) 0 0; color: var(--color-copy); }
 
+/* Breakpoint: 991px
+   Below the wide composition the media hero and the three-zone masthead tighten. */
+@media (max-width: 991px) {
+  .masthead-nav { gap: var(--space-8) var(--space-16); }
+}
+
+/* Breakpoint: 768px — the desktop composition. */
 @media (min-width: 768px) {
   .masthead { padding-block: var(--space-28); }
   .sheet, .sheet-scrim { display: none; }
-  main { padding-top: var(--space-120); }
+  .chapter { padding-block: var(--space-120); }
+  .contrast-band, .statement-band { padding-block: var(--space-112); }
+  main .container { padding-block: var(--space-48) var(--space-112); }
+  .section--lead .container { padding-block: var(--space-56) var(--space-120); }
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .masthead-bar { background: var(--color-canvas); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .masthead-bar::after { display: none; }
+/* Breakpoint: 479px — small phones. */
+@media (max-width: 479px) {
+  .masthead { gap: var(--space-8) var(--space-12); }
+  .footer-row { gap: var(--space-8) var(--space-16); }
+  .hero-actions { flex-direction: column; align-items: stretch; }
+  .hero-actions .pill { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pill { transition: background-color 150ms ease-out; }
-  .pill:active { transform: none; }
+  .pill, .masthead-link, .footer-link { transition: none; }
 }
 
 @media (prefers-contrast: more) {
-  .masthead-bar { background: var(--color-canvas); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 1px solid var(--color-ink); }
-  .masthead-bar::after { display: none; }
+  .masthead-bar { border-bottom-color: var(--color-ink); }
   .pill--secondary { border-color: var(--color-ink); }
-  .form fieldset div div label { box-shadow: inset 0 0 0 1px var(--color-ink); }
+  .form fieldset div div label { outline: 1px solid var(--color-ink); outline-offset: -1px; }
   .hero-lead, .hero-note, .footer-note, .form .helptext { color: var(--color-ink); }
+}
+
+@media (forced-colors: active) {
+  .pill { border-color: ButtonText; }
+  .masthead-link[aria-current="page"] { text-decoration: underline; }
 }

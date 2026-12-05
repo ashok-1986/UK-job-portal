@@ -19,3 +19,8 @@ __pycache__/
 /var/
 /reports/
 node_modules/
+# Local agent tooling (MCP shadcn bridge, editor settings)
+package.json
+package-lock.json
+opencode.json
+.claude/

@@ -1,10 +1,29 @@
-{% if user.is_authenticated %}
-<a class="pill pill--secondary" href="{% url 'account' %}">Account</a>
-<form method="post" action="{% url 'logout' %}">
-  {% csrf_token %}
-  <button class="pill pill--primary" type="submit">Log out</button>
-</form>
+{% if variant == "masthead" %}
+  <a class="masthead-link" href="{% url 'home' %}"{% if request.resolver_match and request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %}>Sponsor register</a>
+  {% if not user.is_authenticated %}
+  <a class="masthead-link" href="{% url 'login' %}"{% if request.resolver_match and request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %}>Log in</a>
+  {% endif %}
+{% elif variant == "footer" %}
+  <a class="footer-link" href="{% url 'home' %}">Sponsor register</a>
+  {% if user.is_authenticated %}
+  <a class="footer-link" href="{% url 'account' %}">Account</a>
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button class="footer-link" type="submit">Log out</button>
+  </form>
+  {% else %}
+  <a class="footer-link" href="{% url 'login' %}">Log in</a>
+  {% endif %}
 {% else %}
-<a class="pill pill--secondary" href="{% url 'login' %}">Log in</a>
-<a class="pill pill--primary" href="{% url 'register' %}">Create account</a>
+  {# Sheet: ink primary first, pale gray secondary second. #}
+  {% if user.is_authenticated %}
+  <a class="pill pill--primary" href="{% url 'account' %}">Account</a>
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button class="pill pill--secondary" type="submit">Log out</button>
+  </form>
+  {% else %}
+  <a class="pill pill--primary" href="{% url 'register' %}">Create account</a>
+  <a class="pill pill--secondary" href="{% url 'login' %}">Log in</a>
+  {% endif %}
 {% endif %}

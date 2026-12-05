@@ -59,6 +59,17 @@
   --track-eyebrow: 0.06em;
   --type-utility: 500 0.75rem/1.2 var(--font-mono);
   --track-utility: 0.06em;
+  /* Ledger and index recipes. Weight stays 500 across the board: scale and tracking carry the contrast. */
+  --type-index-display: 500 2.5rem/1.08 var(--font-sans);
+  --track-index-display: -0.03em;
+  --type-counterpoint: 500 1.75rem/1.25 var(--font-sans);
+  --track-counterpoint: -0.01em;
+  --type-proof-title: 500 1.375rem/1.2 var(--font-sans);
+  --track-proof-title: -0.015em;
+  --type-proof-copy: 500 0.875rem/1.4 var(--font-sans);
+  --track-proof-copy: 0.0114em;
+  --type-proof-date: 500 0.8125rem/1.2 var(--font-mono);
+  --track-proof-date: 0.06em;
 
   /* Spacing: 8px main step plus the tuned local gaps */
   --space-8: 8px;
@@ -84,10 +95,14 @@
   /* Page grid: 48px side padding from DESIGN.md at desktop; 20px on phones is our assumption */
   --page-max: 1280px;
   --page-pad: var(--space-20);
+
+  /* Height of the sticky masthead, so focused controls are never hidden behind it (WCAG 2.4.11). */
+  --masthead-offset: 73px;
 }
 
 @media (min-width: 768px) {
   :root {
     --page-pad: var(--space-48);
+    --masthead-offset: 105px;
   }
 }

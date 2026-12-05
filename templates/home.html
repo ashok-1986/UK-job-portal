@@ -1,17 +1,46 @@
 {% extends "base.html" %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/TechText.css' %}">
+  <script type="module" src="{% static 'js/TechText.js' %}"></script>
+{% endblock %}
 {% block content %}
-<section class="hero">
-  <p class="eyebrow">From the gov.uk sponsor register</p>
-  <h1 class="t-display">Know which employers hold a sponsor licence <span class="marker">before you apply</span>.</h1>
-  <p class="t-lead hero-lead">We are matching the government's public register to Companies House records, so international students can see whether an employer is licensed before spending time on an application.</p>
-  <div class="hero-actions">
-    {% if user.is_authenticated %}
-    <a class="pill pill--primary" href="{% url 'account' %}">Your account</a>
-    {% else %}
-    <a class="pill pill--primary" href="{% url 'register' %}">Create account</a>
-    <a class="pill pill--secondary" href="{% url 'login' %}">Log in</a>
-    {% endif %}
+<!-- Full bleed TechText hero -->
+<div class="tech-text-hero" data-tech-text
+     role="img"
+     aria-label="UK Sponsorship Portal"
+     data-text="UK Sponsorship Portal"
+     data-font-size="180"
+     data-font-weight="500"
+     data-color="#121212"
+     data-accent-color="#861d2c"
+     data-reveal="letter"
+     data-intro="type"
+     data-intro-duration="2.5"
+     data-specks="18"
+     data-click-kick="true"
+     data-guides="false"
+     data-sweep="true"
+     data-speed="0.8">
+  <canvas class="tech-text-canvas"></canvas>
+</div>
+<!-- Content section - full bleed with container -->
+<section class="section section--lead">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow">From the gov.uk sponsor register</p>
+      <h1 class="t-display">Know which employers hold a sponsor licence <span class="marker">before you apply</span>.</h1>
+      <p class="t-lead hero-lead">We are matching the government's public register to Companies House records, so international students can see whether an employer is licensed before spending time on an application.</p>
+      <div class="hero-actions">
+        {% if user.is_authenticated %}
+        <a class="pill pill--primary" href="{% url 'account' %}">Your account</a>
+        {% else %}
+        <a class="pill pill--primary" href="{% url 'register' %}">Create account</a>
+        <a class="pill pill--secondary" href="{% url 'login' %}">Log in</a>
+        {% endif %}
+      </div>
+      <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
+    </div>
   </div>
-  <p class="t-list-copy hero-note">{{ legal.licence_only }}</p>
 </section>
 {% endblock %}
