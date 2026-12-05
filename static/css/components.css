@@ -21,6 +21,10 @@ body {
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--color-wine); outline-offset: 3px; }
 
+/* Margin reset. Every block in this system gets its spacing from the component
+   that owns it, never from the browser's default margins. */
+h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, ul, ol { margin: 0; }
+
 /* Full bleed layout
    Sections are block-level, so they span the viewport by default. No 100vw: it ignores the
    scrollbar width and causes horizontal overflow. .container does the constraining. */
@@ -62,6 +66,9 @@ main { display: block; }
 .t-lead { font: var(--type-lead); letter-spacing: var(--track-lead); }
 .t-body { font: var(--type-body); letter-spacing: var(--track-body); }
 .t-list-copy { font: var(--type-list-copy); letter-spacing: var(--track-list-copy); }
+.t-card-heading { font: var(--type-card-heading); letter-spacing: var(--track-card-heading); }
+.t-card-copy { font: var(--type-card-copy); letter-spacing: var(--track-card-copy); }
+.t-editorial-title { font: var(--type-editorial-title); letter-spacing: var(--track-editorial-title); }
 .t-action, .t-eyebrow, .t-utility { text-transform: uppercase; }
 .t-action { font: var(--type-action); letter-spacing: var(--track-action); }
 .t-eyebrow { font: var(--type-eyebrow); letter-spacing: var(--track-eyebrow); }
@@ -228,6 +235,259 @@ a.wordmark:hover { color: var(--color-wine); }
   box-decoration-break: clone;
 }
 
+/* ---------------------------------------------------------------------
+   Component library
+   The repeatable recipes DESIGN.md sets out. Each one is a layout, not a
+   theme: weight stays 500, scale and tracking carry the contrast, and the
+   only motion is a 0.2s change of fill or ink.
+   --------------------------------------------------------------------- */
+
+/* Section head: the square eyebrow and heading that open a chapter. */
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.section-head--center { align-items: center; text-align: center; }
+.section-head__title { margin: 0; }
+.section-head__support { margin: 0; max-width: 700px; color: var(--color-copy); }
+.section-head--center .section-head__support { margin-inline: auto; }
+
+/* Two-part contrast band: a thesis on the left, its consequence on the right. */
+.contrast-band__tracks { display: grid; grid-template-columns: 1fr; gap: var(--space-24); }
+.contrast-band__track { display: flex; flex-direction: column; gap: var(--space-16); }
+.contrast-band__track--end { justify-content: flex-end; }
+.contrast-band__title { margin: 0; }
+.contrast-band__counterpoint { margin: 0; }
+
+/* Numbered card: parallel points set close as a unit on the contrast band. */
+.numbered-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.numbered-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-40);
+  padding: var(--space-32);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background-color: var(--color-canvas);
+}
+.numbered-card__index {
+  margin: 0;
+  color: var(--color-wine);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+.numbered-card__title { margin: 0; }
+.numbered-card__copy { margin: 0; color: var(--color-copy); }
+.numbered-card__body { display: flex; flex-direction: column; gap: var(--space-16); } /* a tight title and description */
+
+/* Capability row: an action and its result, beside documentary media. */
+.capability-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.capability-row { display: flex; gap: var(--space-16); }
+.capability-row__mark {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 0.55em; /* optical centre against the 20px title */
+  background: var(--color-marker);
+}
+.capability-row__body { min-width: 0; }
+.capability-row__title { margin: 0; }
+.capability-row__copy { margin: 0; color: var(--color-copy); }
+
+/* Capability and context split: the actions on one side, the working scene on the other.
+   The two tracks only sit side by side once there is room for both. */
+.split-chapter {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-40);
+  align-items: center;
+}
+.split-chapter__rail { display: flex; flex-direction: column; gap: var(--space-24); max-width: 520px; }
+.split-chapter__title { margin: 0; }
+.split-chapter__support { margin: 0; color: var(--color-copy); }
+.split-chapter__media { min-width: 0; }
+
+/* Editorial card: a linked story or technical note. */
+.editorial-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.editorial-cards > li { display: flex; min-width: 0; } /* the card fills the cell so a row equalises its heights */
+.editorial-card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  row-gap: var(--space-22);
+  overflow: hidden;
+  padding: var(--space-20) var(--space-20) 0;
+  border-radius: var(--radius-editorial);
+  background-color: var(--color-mist);
+  transition: background-color 0.2s ease;
+}
+.editorial-card:hover { background-color: var(--color-rule); }
+.editorial-card__thumb {
+  border-radius: var(--radius-thumb);
+  overflow: clip;
+  aspect-ratio: 4 / 3;
+  background-color: var(--color-rule);
+}
+.editorial-card__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.editorial-card__meta {
+  margin: 0;
+  color: var(--color-wine);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+.editorial-card__title { margin: 0; }
+.editorial-card__copy { margin: 0; color: var(--color-copy); }
+.editorial-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-top: auto;
+  padding-block: var(--space-12);
+  color: var(--color-ink);
+  font: var(--type-body);
+  letter-spacing: var(--track-body);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  transition: color 0.2s ease;
+}
+.editorial-card__link:hover { color: var(--color-wine); }
+
+/* Diagonal arrow notch: the white wedge that merges with the page.
+   It is decoration only, so it is never a tab stop. */
+.arrow-notch {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: var(--size-arrow-notch-w);
+  height: var(--size-arrow-notch-h);
+  padding-right: var(--space-22);
+  background-color: var(--color-canvas);
+  clip-path: polygon(30px 0px, 100% 0px, 100% 100%, 0px 100%);
+  color: var(--color-ink);
+  font: 500 26px/1 var(--font-sans);
+  letter-spacing: 0.2px;
+}
+
+/* Collection index card: the shortcut from a few stories to the whole library. */
+.index-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-24);
+  min-height: 220px;
+  padding: var(--space-32);
+  border-radius: var(--radius-editorial);
+  background-color: var(--color-ink);
+  color: var(--color-canvas);
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+.index-card:hover { background-color: var(--color-wine); }
+.index-card__eyebrow {
+  margin: 0;
+  color: var(--color-marker);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+.index-card__title { margin: 0; }
+.index-card__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font: var(--type-action);
+  letter-spacing: var(--track-action);
+  text-transform: uppercase;
+}
+
+/* Proof ledger: one continuous run of dated evidence. */
+.proof-ledger {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+}
+.proof-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-height: var(--size-proof-cell-min);
+  padding: var(--space-28) var(--space-16) var(--space-16) var(--space-20);
+  border-left: 1px solid var(--color-rule);
+  transition: background-color 0.2s ease;
+}
+.proof-cell:hover { background-color: var(--color-hover); }
+/* The yellow square straddles the top of each divider. */
+.proof-cell::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 9px;
+  height: 9px;
+  background: var(--color-marker);
+}
+.proof-cell:last-child { border-right: 1px solid var(--color-rule); }
+.proof-cell__date {
+  margin: 0;
+  color: var(--color-wine);
+  font: var(--type-proof-date);
+  letter-spacing: var(--track-proof-date);
+}
+.proof-cell__title { margin: 0; }
+.proof-cell__copy { margin: 0; color: var(--color-copy); }
+.proof-cell__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-top: auto;
+  padding-top: var(--space-16);
+  color: var(--color-wine);
+  font: var(--type-utility);
+  letter-spacing: var(--track-utility);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.proof-cell__link:hover { color: var(--color-ink); }
+
+/* The tighter editorial intro used by an index or collection page. */
+.editorial-intro { display: flex; flex-direction: column; gap: var(--space-16); max-width: 760px; }
+.editorial-intro__title { margin: 0; }
+.editorial-intro__support { margin: 0; color: var(--color-copy); }
+
 /* Hero */
 .hero {
   display: flex;
@@ -249,8 +509,10 @@ a.wordmark:hover { color: var(--color-wine); }
 }
 .hero-note { max-width: 700px; margin-top: var(--space-32); color: var(--color-copy); }
 
-/* Main content: a container on any page that is not a full-bleed composition. */
-main .container { padding-block: var(--space-48) var(--space-56); }
+/* Main content: a container on any page that is not a full-bleed composition.
+   Only a direct child of main gets this padding; a container inside a section
+   inherits the rhythm from that section, so the two never stack. */
+main > .container { padding-block: var(--space-48) var(--space-56); }
 
 /* The first white block under a full-bleed media hero. */
 .section--lead .container { padding-block: var(--space-48) var(--space-56); }
@@ -367,14 +629,21 @@ main .container { padding-block: var(--space-48) var(--space-56); }
   .masthead-nav { gap: var(--space-8) var(--space-16); }
 }
 
+/* Breakpoint: 992px — the wide composition, where two tracks have room to sit side by side. */
+@media (min-width: 992px) {
+  .split-chapter { grid-template-columns: repeat(2, 1fr); gap: var(--space-56); }
+}
+
 /* Breakpoint: 768px — the desktop composition. */
 @media (min-width: 768px) {
   .masthead { padding-block: var(--space-28); }
   .sheet, .sheet-scrim { display: none; }
   .chapter { padding-block: var(--space-120); }
   .contrast-band, .statement-band { padding-block: var(--space-112); }
-  main .container { padding-block: var(--space-48) var(--space-112); }
+  main > .container { padding-block: var(--space-48) var(--space-112); }
   .section--lead .container { padding-block: var(--space-56) var(--space-120); }
+  /* Two equal tracks with 40px between. */
+  .contrast-band__tracks { grid-template-columns: repeat(2, 1fr); gap: var(--space-40); }
 }
 
 /* Breakpoint: 479px — small phones. */
@@ -383,10 +652,14 @@ main .container { padding-block: var(--space-48) var(--space-56); }
   .footer-row { gap: var(--space-8) var(--space-16); }
   .hero-actions { flex-direction: column; align-items: stretch; }
   .hero-actions .pill { width: 100%; }
+  .numbered-card { gap: var(--space-24); padding: var(--space-24); }
+  .proof-cell { padding: var(--space-24) var(--space-16) var(--space-16) var(--space-16); }
+  .index-card { min-height: 0; padding: var(--space-24); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pill, .masthead-link, .footer-link { transition: none; }
+  .pill, .masthead-link, .footer-link, .editorial-card, .editorial-card__link,
+  .index-card, .proof-cell, .proof-cell__link { transition: none; }
 }
 
 @media (prefers-contrast: more) {
@@ -394,9 +667,17 @@ main .container { padding-block: var(--space-48) var(--space-56); }
   .pill--secondary { border-color: var(--color-ink); }
   .form fieldset div div label { outline: 1px solid var(--color-ink); outline-offset: -1px; }
   .hero-lead, .hero-note, .footer-note, .form .helptext { color: var(--color-ink); }
+  .editorial-card { outline: 1px solid var(--color-ink); }
+  .index-card { outline: 1px solid var(--color-ink); }
+  .proof-ledger { border-color: var(--color-ink); }
+  .proof-cell { border-left-color: var(--color-ink); }
+  .proof-cell:last-child { border-right-color: var(--color-ink); }
 }
 
 @media (forced-colors: active) {
   .pill { border-color: ButtonText; }
   .masthead-link[aria-current="page"] { text-decoration: underline; }
+  /* Backgrounds are replaced in forced-colors mode, so the yellow squares need an edge to survive. */
+  .eyebrow::before, .capability-row__mark, .proof-cell::before { border: 1px solid CanvasText; }
+  .editorial-card, .index-card { border: 1px solid CanvasText; }
 }
