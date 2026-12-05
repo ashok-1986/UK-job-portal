@@ -100,6 +100,12 @@
   --color-marker-wash: rgba(255, 200, 60, 0.08);
   --color-marker-face: rgba(255, 200, 60, 0.25);
 
+  /* Warning background for missing skills */
+  --color-warning-bg: #fff3e0;
+
+  /* Muted text color for job descriptions */
+  --color-muted: #666;
+
   /* Component metrics */
   --size-proof-cell-min: 267px; /* the proof ledger cell keeps this height whatever the copy */
   --size-arrow-notch-w: 96px;

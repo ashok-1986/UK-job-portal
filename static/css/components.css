@@ -1155,6 +1155,69 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   .sic-item { border-color: CanvasText; }
 }
 
+/* Utility classes for common inline styles */
+.flex-center { display: flex; justify-content: center; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+.flex-wrap { flex-wrap: wrap; }
+.gap-12 { gap: var(--space-12); }
+.gap-16 { gap: var(--space-16); }
+.mt-16 { margin-top: var(--space-16); }
+.mt-24 { margin-top: var(--space-24); }
+.mt-32 { margin-top: var(--space-32); }
+.mt-48 { margin-top: var(--space-48); }
+.justify-center { justify-content: center; }
+.flex-row { display: flex; flex-direction: row; }
+.flex-col { display: flex; flex-direction: column; }
+.items-center { align-items: center; }
+.gap-8 { gap: var(--space-8); }
+.gap-24 { gap: var(--space-24); }
+.mt-8 { margin-top: var(--space-8); }
+
+/* Media inset variants */
+.media-inset--card {
+  background: var(--color-canvas);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  padding: var(--space-32);
+}
+.media-inset--card-alt {
+  background: var(--color-mist);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  padding: var(--space-24);
+}
+
+/* Sic list inline */
+.sic-list--inline {
+  display: flex;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+}
+.sic-item--warning {
+  background: var(--color-warning-bg);
+  border-color: var(--color-marker);
+  color: var(--color-wine);
+}
+
+/* Pre block */
+.pre-block {
+  white-space: pre-wrap;
+  font-family: inherit;
+  line-height: 1.7;
+}
+.pre-block--muted {
+  color: var(--color-muted);
+}
+
+/* Form actions */
+.form-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+  margin-top: var(--space-16);
+}
+
 /* Forced-colors existing rules */
 @media (forced-colors: active) {
   .pill { border-color: ButtonText; }
@@ -1164,4 +1227,6 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   .band-row { border-top-color: CanvasText; }
   .plate-slab, .plate-slab-edge, .plate-platform, .plate-box, .plate-box-top { stroke: CanvasText; }
   .plate-number, .plate-label { fill: CanvasText; }
+  .sic-list--inline .sic-item { border-color: CanvasText; }
+  .pre-block { color: CanvasText; }
 }
