@@ -1025,6 +1025,97 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   }
 }
 
+/* Disciplines: index lists */
+.discipline-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.discipline-item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--space-24);
+  align-items: center;
+  padding: var(--space-16) var(--space-24);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-canvas);
+  transition: background-color 0.2s ease;
+}
+.discipline-item__link { display: contents; }
+.discipline-item__name { margin: 0; }
+.discipline-item__count { font: var(--type-index-display); }
+.discipline-item__label { color: var(--color-copy); }
+.discipline-item--empty { grid-column: 1 / -1; text-align: center; padding: var(--space-48); }
+
+/* Disciplines: mapped occupation lists */
+.occupation-mapped-list,
+.mapping-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.occupation-mapped-item,
+.mapping-item {
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-canvas);
+  transition: background-color 0.2s ease;
+}
+.occupation-mapped-item__link,
+.mapping-item__link {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  padding: var(--space-20) var(--space-24);
+  text-decoration: none;
+  color: inherit;
+}
+.occupation-mapped-item__main,
+.mapping-item__main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  align-items: baseline;
+}
+.occupation-mapped-item__code,
+.mapping-item__name {
+  font: var(--type-body);
+}
+.occupation-mapped-item__title {
+  margin: 0;
+  font: var(--type-card-heading);
+}
+.occupation-mapped-item__reason,
+.mapping-item__reason {
+  margin: 0;
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .occupation-mapped-item__link,
+  .mapping-item__link {
+    grid-template-columns: 80px 1fr;
+    align-items: start;
+  }
+  .occupation-mapped-item__main,
+  .mapping-item__main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+  .occupation-mapped-item__reason,
+  .mapping-item__reason {
+    grid-column: 2;
+  }
+}
+
 @media (prefers-contrast: more) {
   .search-form__input,
   .search-form__select {
@@ -1033,7 +1124,10 @@ main > .container { padding-block: var(--space-48) var(--space-56); }
   .result-item,
   .company-item,
   .company-route,
-  .occupation-item__link {
+  .occupation-item__link,
+  .discipline-item,
+  .occupation-mapped-item,
+  .mapping-item {
     border-color: var(--color-ink);
   }
   .band-badge--clean,

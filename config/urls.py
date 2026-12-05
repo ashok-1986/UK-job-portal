@@ -6,6 +6,7 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("api/health/", views.health, name="health"),
     path("jobs/", include("jobs.urls")),
+    path("disciplines/", include("disciplines.urls")),
     path("stories/", include("stories.urls")),
     path("", include("accounts.urls")),
 ]
