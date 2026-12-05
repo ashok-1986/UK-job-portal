@@ -386,17 +386,61 @@ Landing → "Browse open roles" → Login → Search results (count + 3 named em
 
 ## 11. Motion & Responsive (DESIGN.md §8)
 
-### Motion
-- Background-color + ink transitions 0.2s on links, cards, pills
-- No scaling, parallax, entrance animation on functional lists
-- Mechanism plate: may break apart on scroll, or remain static diagram
-- **TechText wordmark (hero):** BPCO-style loading counter/3D anticipation. On page load:
-  1. Skeleton layout renders immediately (matches final layout exactly)
-  2. Counter counts 0→100 over real data fetch (no artificial delay)
-  3. On complete, wordmark draws letter-by-letter with spring physics (stiffness 260, damping 22)
-  4. Speck particles emit on each letter draw (18 specks, gravity 0.8)
-  5. Click/tap triggers "kick" — wordmark spring-bounces with velocity carry
-  This replaces BPCO's 3D anticipation with a static, calibrated spring animation per the design system's motion rules.
+### Motion — BPCO-Inspired Calibrated Spring System
+
+The entire site's motion language is derived from BPCO (bpco.kr), translated through the design system's component primitives. No BPCO monochrome 3D is copied; only its motion principles, expressed through the system's calibrated springs, hairline transitions, and velocity-carrying interactions.
+
+**Core Principles (from BPCO, translated):**
+- **Static calm, no hover-lift:** Already native to the system — hover is fill/ink change only, 0.2s
+- **Loading anticipation, not delay:** Skeleton layout renders immediately; real data drives progress
+- **Spring physics everywhere:** Stiffness 260, damping 22 (calibrated per system); velocity carries into springs
+- **Velocity carry:** Drag, flick, release — velocity transfers into spring settlement
+- **No entrance animations:** Functional lists appear instantly; no stagger, fade, or slide-in
+- **Scroll as playback:** Mechanism plate breaks apart on scroll (optional); velocity carries into slab separation
+- **Static calm:** No parallax, no entrance animations, no artificial delay
+
+**Component-Level Motion Spec:**
+
+| Component | Motion Behavior | Spring Params |
+|-----------|-----------------|---------------|
+| **TechText wordmark (hero)** | 1. Skeleton renders immediately (matches final layout)<br>2. Counter 0→100 over real data fetch<br>3. Letter-by-letter spring draw (stiffness 260, damping 22)<br>5. Speck particles on each letter (18 specks, gravity 0.8)<br>6. Click/tap → "kick" spring-bounce with velocity carry | Stiffness 260, Damping 22 |
+| **Pills (Primary/Secondary)** | Hover: background-color + color transition 0.2s<br>Active: scale(0.98) via spring (no transform scale in DESIGN.md — use background shift only)<br>Focus-visible: outline ring | Stiffness 260, Damping 22 |
+| **Cards (Editorial, Index, Numbered, Company)** | Hover: background-color 0.2s (#f5f5f5)<br>No transform, no shadow lift<br>Arrow notch: static (no rotation) | Stiffness 260, Damping 22 |
+| **Links (Utility, Proof, Action)** | Hover: color 0.2s (ink → burgundy)<br>No underline animation | Stiffness 260, Damping 22 |
+| **Form inputs** | Focus: outline ring 0.2s spring<br>Validation: inline error appears via opacity 0.2s | Stiffness 260, Damping 22 |
+| **Bottom sheet (mobile nav/mode)** | Spring open/close (stiffness 280, damping 24)<br>Drag to dismiss with velocity carry<br>Backdrop fade 0.2s | Stiffness 280, Damping 24 |
+| **Mechanism plate (landing)** | Optional scroll-driven breakdown:<br>• Slabs separate on scroll (velocity carries into separation)<br>• Leaders extend/retract with scroll progress<br>• Burgundy numbers fade in/out per slab<br>• Can remain static diagram if scroll not implemented | Stiffness 260, Damping 22 |
+| **Loading states** | **Skeleton first:** exact layout skeleton renders immediately<br>**Counter:** 0→100 over real data fetch (no fake delay)<br>**No spinners** — progress shown via counter or skeleton fill | N/A |
+| **Scroll** | Native scroll; no smooth-scroll hijacking<br>Mechanism plate: scroll progress drives slab separation<br>No parallax, no reveal-on-scroll | N/A |
+
+**Design System Motion Rules (enforced):**
+- All transitions: `background-color 0.2s, color 0.2s` only
+- No `transform: scale`, `translateY`, `opacity` animations on functional elements
+- Spring params: stiffness 260, damping 22 (calibrated per system)
+- Reduced motion: `prefers-reduced-motion` → all transitions `0.01s`, springs disabled, counter instant
+- Forced colors: transitions `0.01s`, springs disabled
+
+**BPCO Patterns Translated:**
+| BPCO Pattern | System Translation |
+|--------------|-------------------|
+| Loading counter + 3D anticipation | TechText counter + spring letter-draw (no 3D) |
+| Three-line text wordmark | Compact dark wordmark in masthead (106×22px) |
+| Numbered manifesto | Numbered cards on contrast band + numbered apply flow |
+| Discipline tag wall | Mono uppercase link grid under Square eyebrow (no chip outlines) |
+| Recent projects showcase | Editorial proof chapter + Collection index card |
+| Quote interstitials | Dated Proof ledger (verifiable milestones) |
+| Dual-audience branching | Hero's two pills: "Create profile" (candidates) / "Post a role" (employers) |
+| Static calm, no hover-lift | Already native: hover = fill/ink only, 0.2s |
+| Three.js scene | Static SVG mechanism plate (optional scroll breakdown) |
+| Scroll-driven 3D | Optional scroll-driven plate breakdown (velocity-carry) |
+
+**Do Not:**
+- ❌ No entrance animations (fade-in, slide-up, stagger) on any list
+- ❌ No parallax, no reveal-on-scroll, no artificial delay
+- ❌ No spinners, no fake progress bars
+- ❌ No hover-lift, no transform scale on cards/pills
+- ❌ No shadow lift, no frosted panels
+- ❌ No BPCO monochrome 3D — only spring physics via system components
 
 ### Responsive Breakpoints
 | Breakpoint | Behavior |
