@@ -10,6 +10,8 @@
   {% endif %}
 {% elif variant == "footer" %}
   <a class="footer-link" href="{% url 'home' %}">Sponsor register</a>
+  <a class="footer-link" href="{% url 'legal:privacy' %}">Privacy Policy</a>
+  <a class="footer-link" href="{% url 'legal:terms' %}">Terms of Service</a>
   {% if user.is_authenticated %}
   <a class="footer-link" href="{% url 'account' %}">Account</a>
   <form method="post" action="{% url 'logout' %}">

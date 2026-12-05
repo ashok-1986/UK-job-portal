@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "stories",
     "jobs",
     "disciplines",
+    "legal",
     "reference",
     "billing",
 ]
