@@ -47,7 +47,7 @@ International students in the UK don't know which roles their degree/strengths q
 | # | Objective | Measure | Target |
 |---|-----------|---------|--------|
 | O1 | Prove students pay for role discovery | 5 paid students, 3+ say it changed target roles | 5 / 3 |
-| O2 | Product works before building | Backtest matches/beats Nimish's 10 hand-made shortlists | Pass |
+| O2 | Product works before building | Backtest matches/beats the adviser's 10 hand-made shortlists | Pass |
 | O3 | Repeatable distribution | Free-tool → sign-up → pay funnel | TBD after 4 weeks |
 | O4 | Near-zero human time per sale | Human minutes per sale | 0 |
 | O5 | Revenue milestone | 700 sales × £19.99 ≈ £10k | 700 |
@@ -60,7 +60,7 @@ International students in the UK don't know which roles their degree/strengths q
 | 3 | Legal (OISC, consumer law) | Solicitor review before launch |
 | 4 | India-side tax/payments | Merchant of record (Paddle/Lemon Squeezy) |
 | 5 | Part-time data source undecided | Decide before Phase 3 |
-| 6 | Nimish's UEL employment risk | Keep unnamed, no class referrals |
+| 6 | The adviser's employment risk | Keep unnamed, no class referrals |
 
 ---
 
@@ -456,9 +456,9 @@ The entire site's motion language is derived from BPCO (bpco.kr), translated thr
 
 | Phase | Gate | Deliverable | Pass Test | Time |
 |-------|------|-------------|-----------|------|
-| **0. Backtest** | Before any code | Run Nimish's 10 students through VisaAtlas/Tarve. Hand-make 5 Sponsor Route Maps at real price. | 3 of 5 say it changed target roles | 1–2 weeks |
-| **1. Index + Role Mapping** | Backtest passes | Sponsor index + degree→role mapping. Compare with Nimish's shortlists. | Our output matches/beats his | ~1 week |
-| **2. Full-time MVP** | Phase 1 passes | Registration, role discovery, shortlist, payment, free tier | First paid students (not Nimish's) | 2–3 weeks |
+| **0. Backtest** | Before any code | Run the adviser's 10 students through VisaAtlas/Tarve. Hand-make 5 Sponsor Route Maps at real price. | 3 of 5 say it changed target roles | 1–2 weeks |
+| **1. Index + Role Mapping** | Backtest passes | Sponsor index + degree→role mapping. Compare with the adviser's shortlists. | Our output matches/beats the adviser's | ~1 week |
+| **2. Full-time MVP** | Phase 1 passes | Registration, role discovery, shortlist, payment, free tier | First paid students (not the adviser's) | 2–3 weeks |
 | **3. Part-time Mode** | Phase 2 passes | Data source chosen + tested | Data source working | After Phase 2 |
 | **4. Vacancies + CV Pack** | Phase 2 passes | Live vacancy feeds + CV layer | Students use them | ~2 weeks |
 | **5. Free Tools + Traffic** | Alongside Phase 2 | Runway planner + plain-word pages | Clear cost per sign-up | Ongoing |
@@ -471,8 +471,8 @@ The entire site's motion language is derived from BPCO (bpco.kr), translated thr
 
 | # | Question | Owner | Deadline |
 |---|----------|-------|----------|
-| 1 | Nimish's 10 students' target roles (blocks backtest) | Nimish | Before Phase 0 |
-| 2 | Strengths instrument (public-domain only) | Nimish/Ashok | Before Phase 1 |
+| 1 | The adviser's 10 students' target roles (blocks backtest) | The adviser | Before Phase 0 |
+| 2 | Strengths instrument (public-domain only) | Adviser/Ashok | Before Phase 1 |
 | 3 | Part-time data source | Ashok | Before Phase 3 |
 | 4 | Merchant of record (Paddle vs Lemon Squeezy) | Ashok + CA | Before Phase 2 |
 | 5 | UK solicitor review | Ashok | Before launch |
@@ -491,7 +491,7 @@ The entire site's motion language is derived from BPCO (bpco.kr), translated thr
 - [ ] `ingest_register` runs green on real CSV
 - [ ] `match_companies_house` report: clean/questionable/unmatched % + 50 samples
 - [ ] `load_soc` loads 181 occupations, 106 degree maps, 363 skill maps
-- [ ] Degree→role mapping matches/beats Nimish's hand-made shortlists
+- [ ] Degree→role mapping matches/beats the adviser's hand-made shortlists
 
 ### Phase 2 (Full-time MVP)
 - [ ] Registration → email verify → login → role discovery → shortlist → payment → dashboard

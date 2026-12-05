@@ -1,4 +1,4 @@
-# Phase 0 Backtest Template: Nimish's 10 Students
+# Phase 0 Backtest Template: The Adviser's 10 Students
 
 **Purpose:** Validate that our role discovery + shortlist beats existing tools (VisaAtlas, Tarve) and changes target roles for students.
 
@@ -6,7 +6,7 @@
 
 ---
 
-## Student Profiles (to be filled by Nimish)
+## Student Profiles (to be filled by the adviser)
 
 | # | Degree | Key Skills | Current Target Role | Visa Status | Location Preference |
 |---|--------|------------|---------------------|-------------|---------------------|
@@ -29,7 +29,7 @@
 For each student, run through:
 - **VisaAtlas** (£2.99/week)
 - **Tarve** (if accessible)
-- Any other tools Nimish currently uses
+- Any other tools the adviser currently uses
 
 Record:
 - Target roles suggested by each tool
