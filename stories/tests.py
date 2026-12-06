@@ -11,6 +11,9 @@ class StoryTests(SimpleTestCase):
         self.assertContains(response, reverse("free_tools:register_plain"))  # covered by the plain-English guide
         self.assertNotContains(response, "Why a licence is not a job offer")  # not written yet
 
+    def test_index_has_no_card_that_links_back_to_itself(self):
+        self.assertNotContains(self.client.get(reverse("stories:index")), "Every note we have written")
+
     def test_note_shows_its_own_body_and_no_placeholder(self):
         response = self.client.get(reverse("stories:detail", args=["how-the-names-were-matched"]))
         self.assertContains(response, f"scores {CLEAN_MIN} or more")  # the copy states the thresholds the code uses

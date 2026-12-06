@@ -43,20 +43,12 @@ STORIES = [
     },
 ]
 
-INDEX_CARD = {
-    "url": "/stories/",
-    "eyebrow": "All notes",
-    "title": "Every note we have written",
-    "action": "Open the collection",
-}
-
 
 @login_not_required
 @require_GET
 def stories_index(request):
-    """The collection index — all notes, with the index card as the final item."""
-    context = {"stories": STORIES, "index_card": INDEX_CARD}
-    return render(request, "stories/index.html", context)
+    """The collection index. No index card: it would link to this same page."""
+    return render(request, "stories/index.html", {"stories": STORIES})
 
 
 @login_not_required
