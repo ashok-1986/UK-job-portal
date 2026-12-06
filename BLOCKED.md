@@ -10,6 +10,7 @@ State on 6 Dec 2026. Each line names what it waits on.
 
 ## Waiting on a founder decision
 
+- **How employers are linked to roles.** The shortlist cannot filter by role. It looks for words from the occupation title in the sponsor's visa route (`ShortlistService._filter_by_role`), and the register holds no occupation data, so most roles return 0 employers and any title with "worker" in it returns every Skilled Worker sponsor. Options: map Companies House SIC codes to SOC occupations (needs a mapping the adviser reviews), drop the role filter and filter by town and match band only, or pause the paid tiers. This blocks the pricing page, selling Single Scan (nothing enforces the free tier either: the shortlist is public) and the sponsor counts the occupation pages used to promise.
 - **The adviser's name in git history.** It was removed from every file on 6 Dec, but older commits and the message of commit `cae1a2f` still contain it, and the GitHub repo is public. Removing it needs a history rewrite and force-push, or making the repo private.
 - **Product name and domain.** The wordmark is plain text until then. The domain also decides HSTS preload, which is hard to undo, so it is off (`security.W021` is silenced with a comment).
 - **Hosting, region and the weekly scheduler.** The privacy policy says the country will be named before launch. The reverse proxy must also cap request size: Django only checks a CV's size after the upload has arrived.
@@ -24,4 +25,7 @@ State on 6 Dec 2026. Each line names what it waits on.
 
 ## Open questions
 
+- **What the dashboard is for.** `/jobs/dashboard/` shows an applications pipeline (applied, in review, decision) that nothing in the site can fill, and the Save button that fed "saved roles" was removed because it never worked. Logins land on `/account/`, not the dashboard, until this is decided; the PRD puts the dashboard at `/account/`.
+- **Which pages need login.** `PRD.md` §8.2 says Jobs, Companies and Salaries need login. The code keeps the sponsor search and companies public, which suits search traffic, and Salaries was removed.
+- **Hero of the landing page.** The PRD specifies a drawn wordmark plus a 1184x600 "documentary still". The still is a placeholder office drawing and the wordmark repeats the masthead's, so the first real content starts two screens down.
 - **`PRD.md` and `PLAN.md` disagree on scope.** The PRD added payments, CV Pack and part-time mode, which the first build brief excluded. `PLAN.md` has not been reconciled with it.
