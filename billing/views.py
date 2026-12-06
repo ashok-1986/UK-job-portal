@@ -146,7 +146,8 @@ def checkout_success(request):
         logger.exception("SumUp sync failed for order %s", order.pk)
 
     if order.status == Order.Status.PAID:
-        return render(request, "billing/checkout_success.html", {"tier": order.get_tier_display()})
+        context = {"tier": order.get_tier_display(), "cv_pack": EntitlementService.can_access(order.tier, "cv_pack")}
+        return render(request, "billing/checkout_success.html", context)
     if order.status == Order.Status.PENDING:
         error = "Your payment is still processing. Refresh this page in a minute."
     else:

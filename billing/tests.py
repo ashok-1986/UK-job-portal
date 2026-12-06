@@ -104,6 +104,17 @@ class CheckoutSuccessTests(TestCase):
         self.assertContains(response, "Scan + CV Pack")
         self.assertTrue(Entitlement.objects.filter(user=self.user, tier=Tier.SCAN_CV_PACK).exists())
 
+    def test_success_page_only_promises_what_the_tier_includes(self):
+        self.client.force_login(self.user)
+        single = pending_order(self.user, tier=Tier.SINGLE_SCAN)
+        single.provider_ref = "chk_2"
+        single.save()
+        with sumup_reporting("PAID"):
+            plain = self.client.get(f"{reverse('billing:checkout_success')}?order={single.id}")
+            with_cv = self.client.get(self.url)
+        self.assertNotContains(plain, "CV Pack")
+        self.assertContains(with_cv, "the CV Pack")
+
     def test_pending_order_does_not_claim_success(self):
         self.client.force_login(self.user)
         with sumup_reporting("PENDING"):
